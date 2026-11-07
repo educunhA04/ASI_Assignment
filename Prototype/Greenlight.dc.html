@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/classical-ddc7151f-387c-4d22-adbc-cf14215e8524/styles.css">
+<script src="_ds/classical-ddc7151f-387c-4d22-adbc-cf14215e8524/_ds_bundle.js"></script>
+<style>
+body{margin:0;--color-accent:#3f8f4c;--color-accent-100:#eef7ee;--color-accent-200:#d5ecd6;--color-accent-300:#b0d9b3;--color-accent-400:#7fbf86;--color-accent-500:#4f9f5a;--color-accent-600:#3a8346;--color-accent-700:#2a6735;--color-accent-800:#1d4b26;--color-accent-900:#14321b;}
+a{color:var(--color-accent-700)} a:hover{color:var(--color-accent-800)}
+</style>
+</helmet>
+<div style="display:grid;grid-template-columns:232px minmax(0,1fr);height:100vh;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body)">
+
+<aside style="display:flex;flex-direction:column;gap:var(--space-6);padding:var(--space-4) var(--space-3);border-right:1px solid var(--color-divider);min-height:0;overflow:auto">
+  <div style="display:flex;align-items:center;gap:10px;padding:0 var(--space-2)">
+    <span style="width:22px;height:22px;border-radius:50%;border:1.5px solid var(--color-accent);display:grid;place-items:center"><span style="width:10px;height:10px;border-radius:50%;background:var(--color-accent)"></span></span>
+    <span style="font-family:var(--font-heading);font-weight:600;font-size:23px;letter-spacing:-0.01em">Greenlight</span>
+  </div>
+  <nav style="display:flex;flex-direction:column;gap:2px">
+    <button onClick="{{ nav.dashboard.go }}" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:0;border-radius:var(--radius-md);font:inherit;font-size:14px;text-align:left;cursor:pointer;background:{{ nav.dashboard.bg }};color:{{ nav.dashboard.fg }}" style-hover="background:color-mix(in srgb, var(--color-text) 6%, transparent)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+      <span style="flex:1">Dashboard</span>
+      <span style="font-size:11px;font-variant-numeric:tabular-nums;padding:1px 7px;border-radius:10px;border:1px solid var(--color-accent);color:var(--color-accent-700)">{{ metrics.awaiting }}</span>
+    </button>
+    <button onClick="{{ nav.campaigns.go }}" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:0;border-radius:var(--radius-md);font:inherit;font-size:14px;text-align:left;cursor:pointer;background:{{ nav.campaigns.bg }};color:{{ nav.campaigns.fg }}" style-hover="background:color-mix(in srgb, var(--color-text) 6%, transparent)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+      <span>Campaigns</span>
+    </button>
+    <button onClick="{{ nav.asset.go }}" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:0;border-radius:var(--radius-md);font:inherit;font-size:14px;text-align:left;cursor:pointer;background:{{ nav.asset.bg }};color:{{ nav.asset.fg }}" style-hover="background:color-mix(in srgb, var(--color-text) 6%, transparent)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="m9 15 2 2 4-4"></path></svg>
+      <span>Asset review</span>
+    </button>
+    <button onClick="{{ nav.workflows.go }}" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:0;border-radius:var(--radius-md);font:inherit;font-size:14px;text-align:left;cursor:pointer;background:{{ nav.workflows.bg }};color:{{ nav.workflows.fg }}" style-hover="background:color-mix(in srgb, var(--color-text) 6%, transparent)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"></rect><path d="M7 11v4a2 2 0 0 0 2 2h4"></path><rect x="13" y="13" width="8" height="8" rx="2"></rect></svg>
+      <span>Approval paths</span>
+    </button>
+    <button onClick="{{ nav.audit.go }}" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:0;border-radius:var(--radius-md);font:inherit;font-size:14px;text-align:left;cursor:pointer;background:{{ nav.audit.bg }};color:{{ nav.audit.fg }}" style-hover="background:color-mix(in srgb, var(--color-text) 6%, transparent)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg>
+      <span>Audit trail</span>
+    </button>
+  </nav>
+  <div style="display:flex;flex-direction:column;gap:2px">
+    <div style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:color-mix(in srgb, var(--color-text) 55%, transparent);padding:0 10px 6px">Active campaigns</div>
+    <sc-for list="{{ sideCampaigns }}" as="c" hint-placeholder-count="4">
+      <button onClick="{{ c.open }}" style="display:flex;align-items:center;gap:10px;padding:6px 10px;border:0;background:transparent;border-radius:var(--radius-md);font:inherit;font-size:13px;color:var(--color-text);text-align:left;cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 6%, transparent)">
+        <span style="width:7px;height:7px;border-radius:50%;flex:none;background:{{ c.dot }}"></span>
+        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ c.name }}</span>
+        <span style="font-size:11px;font-variant-numeric:tabular-nums;color:color-mix(in srgb, var(--color-text) 55%, transparent)">{{ c.ratio }}</span>
+      </button>
+    </sc-for>
+  </div>
+  <div style="margin-top:auto;display:flex;align-items:center;gap:10px;padding:var(--space-3) 10px 0;border-top:1px solid var(--color-divider)">
+    <span style="width:28px;height:28px;border-radius:var(--radius-md);border:1px solid var(--color-divider);display:grid;place-items:center;font-family:var(--font-heading);font-weight:600;font-size:14px">N</span>
+    <div style="display:flex;flex-direction:column;line-height:1.25"><span style="font-size:13px">Northwind Goods</span><span style="font-size:11px;color:color-mix(in srgb, var(--color-text) 55%, transparent)">Marketing workspace</span></div>
+  </div>
+</aside>
+
+<div style="display:flex;flex-direction:column;min-width:0;min-height:0">
+  <header style="display:flex;align-items:center;gap:var(--space-4);padding:var(--space-3) var(--space-6);border-bottom:1px solid var(--color-divider)">
+    <div style="display:flex;align-items:center;gap:6px;font-size:13px;flex:1;min-width:0;overflow:hidden;color:color-mix(in srgb, var(--color-text) 60%, transparent)">
+      <sc-for list="{{ crumbs }}" as="cr" hint-placeholder-count="1">
+        <sc-if value="{{ cr.sep }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m9 18 6-6-6-6"></path></svg></sc-if>
+        <button onClick="{{ cr.go }}" style="border:0;background:transparent;font:inherit;padding:2px 4px;border-radius:var(--radius-sm);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex-shrink:1;color:{{ cr.color }}" style-hover="color:var(--color-text)">{{ cr.label }}</button>
+      </sc-for>
+    </div>
+    <label style="position:relative;display:flex;align-items:center;width:min(300px, 32vw);flex-shrink:0">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="position:absolute;left:10px;opacity:0.55"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input class="input" placeholder="Search assets and campaigns" value="{{ search }}" onChange="{{ onSearch }}" style="padding-left:32px;font-size:13px">
+    </label>
+    <button class="btn btn-icon btn-secondary" aria-label="Notifications" style="position:relative">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+      <span style="position:absolute;top:7px;right:8px;width:6px;height:6px;border-radius:50%;background:#c0473f"></span>
+    </button>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-variant-numeric:tabular-nums;background:{{ me.bg }};color:{{ me.fg }}">{{ me.initials }}</span>
+      <div style="display:flex;flex-direction:column;line-height:1.2"><span style="font-size:13px">{{ me.name }}</span><span style="font-size:11px;color:color-mix(in srgb, var(--color-text) 55%, transparent)">{{ me.roleLabel }}</span></div>
+    </div>
+  </header>
+
+  <main style="flex:1;min-height:0;overflow:auto">
+
+  <sc-if value="{{ show.dashboard }}" hint-placeholder-val="{{ true }}">
+    <div style="padding:var(--space-8) var(--space-8) var(--space-4);display:flex;flex-direction:column;gap:var(--space-6);max-width:1240px">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap">
+        <div>
+          <div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-accent-700);margin-bottom:6px">Saturday, October 10</div>
+          <h1 style="margin:0;font-weight:400;font-size:44px">What needs me</h1>
+        </div>
+        <p style="margin:0;font-size:14px;max-width:380px;color:color-mix(in srgb, var(--color-text) 65%, transparent)">{{ greeting }}</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));gap:var(--space-3)">
+        <sc-for list="{{ metricCards }}" as="m" hint-placeholder-count="4">
+          <button onClick="{{ m.go }}" class="card" style="text-align:left;font:inherit;color:inherit;cursor:pointer;gap:4px;padding:var(--space-4);border-color:{{ m.border }};background:{{ m.bg }}" style-hover="box-shadow:var(--shadow-sm)">
+            <span style="display:flex;align-items:center;gap:8px;font-size:12px;color:color-mix(in srgb, var(--color-text) 65%, transparent)"><span style="width:7px;height:7px;border-radius:50%;background:{{ m.dot }}"></span>{{ m.label }}</span>
+            <span style="font-family:var(--font-heading);font-size:44px;line-height:1.05;font-variant-numeric:tabular-nums">{{ m.value }}</span>
+            <span style="font-size:12px;color:color-mix(in srgb, var(--color-text) 55%, transparent)">{{ m.sub }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ show.campaign }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:var(--space-8) var(--space-8) var(--space-4);display:flex;flex-direction:column;gap:var(--space-4);max-width:1240px">
+      <div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-accent-700)">{{ cd.season }}</div>
+      <h1 style="margin:0;font-weight:400;font-size:44px">{{ cd.name }}</h1>
+      <p style="margin:0;max-width:640px;font-size:15px;color:color-mix(in srgb, var(--color-text) 72%, transparent)">{{ cd.desc }}</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));border-top:1px solid var(--color-divider);border-bottom:1px solid var(--color-divider)">
+        <sc-for list="{{ cd.stats }}" as="st" hint-placeholder-count="4">
+          <div style="padding:var(--space-3) var(--space-3) var(--space-3) 0;display:flex;flex-direction:column;gap:2px">
+            <span style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:color-mix(in srgb, var(--color-text) 55%, transparent)">{{ st.label }}</span>
+            <span style="font-family:var(--font-heading);font-size:24px;font-variant-numeric:tabular-nums;color:{{ st.color }}">{{ st.value }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display:flex;align-items:center;gap:var(--space-3)">
+        <div style="flex:1;height:4px;border-radius:2px;background:var(--color-neutral-200);overflow:hidden"><div style="height:100%;background:var(--color-accent);width:{{ cd.pct }}"></div></div>
+        <span style="font-size:12px;font-variant-numeric:tabular-nums">{{ cd.pctLabel }}</span>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ show.table }}" hint-placeholder-val="{{ true }}">
+    <div style="padding:0 var(--space-8) var(--space-8);max-width:1240px;display:flex;flex-direction:column;gap:var(--space-3)">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap">
+        <h3 style="margin:0">{{ tableTitle }}</h3>
+        <sc-if value="{{ show.dashboard }}" hint-placeholder-val="{{ true }}">
+          <div class="seg">
+            <sc-for list="{{ filters }}" as="f" hint-placeholder-count="5">
+              <button onClick="{{ f.go }}" class="seg-opt" style="border-top:0;border-bottom:0;border-right:0;background:transparent;font:inherit;font-size:13px;color:{{ f.fg }};box-shadow:{{ f.shadow }}">{{ f.label }}</button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+      <div style="display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1.4fr) minmax(0,1.3fr) minmax(0,1.2fr) 112px;gap:var(--space-3);padding:var(--space-2) var(--space-3);border-bottom:1px solid var(--color-divider);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:color-mix(in srgb, var(--color-text) 55%, transparent)">
+        <span>Asset</span><span>Stage</span><span>Status</span><span>Reviewer</span><span style="text-align:right">Deadline</span>
+      </div>
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+        <div onClick="{{ r.open }}" style="display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1.4fr) minmax(0,1.3fr) minmax(0,1.2fr) 112px;gap:var(--space-3);align-items:center;padding:var(--space-3);margin-top:calc(var(--space-3) * -1);border-bottom:1px solid var(--color-divider);cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 4%, transparent)">
+          <div style="display:flex;align-items:center;gap:var(--space-2);min-width:0">
+            <span style="width:34px;height:34px;flex:none;border-radius:var(--radius-sm);border:3px solid var(--color-surface);outline:1px solid var(--color-divider);background:{{ r.thumb }}"></span>
+            <div style="display:flex;flex-direction:column;min-width:0">
+              <span style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.name }}</span>
+              <span style="font-size:12px;color:color-mix(in srgb, var(--color-text) 55%, transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.campaign }} · {{ r.channel }}</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <div style="display:flex;gap:3px"><sc-for list="{{ r.dots }}" as="d" hint-placeholder-count="3"><span title="{{ d.title }}" style="width:18px;height:4px;border-radius:2px;background:{{ d.bg }}"></span></sc-for></div>
+            <span style="font-size:12px;color:color-mix(in srgb, var(--color-text) 65%, transparent)">{{ r.stage }}</span>
+          </div>
+          <div><span class="tag" style="gap:6px;background:{{ r.chipBg }};color:{{ r.chipFg }}"><span style="width:6px;height:6px;border-radius:50%;background:{{ r.chipDot }}"></span>{{ r.status }}</span></div>
+          <div style="display:flex;align-items:center;gap:8px;min-width:0">
+            <sc-if value="{{ r.hasReviewer }}" hint-placeholder-val="{{ true }}"><span style="width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:10px;background:{{ r.av.bg }};color:{{ r.av.fg }}">{{ r.av.initials }}</span></sc-if>
+            <span style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.reviewerName }}</span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums">
+            <span style="display:flex;align-items:center;gap:5px;font-size:13px;color:{{ r.dueColor }}">
+              <sc-if value="{{ r.risk }}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><path d="M4 22V15"></path></svg></sc-if>
+              {{ r.due }}
+            </span>
+            <span style="font-size:11px;color:{{ r.subColor }}">{{ r.dueSub }}</span>
+          </div>
+        </div>
+      </sc-for>
+      <sc-if value="{{ rowsEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:var(--space-8);text-align:center;font-size:14px;color:color-mix(in srgb, var(--color-text) 55%, transparent)">Nothing here. You're clear.</div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ show.campaigns }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:var(--space-8);display:flex;flex-direction:column;gap:var(--space-6);max-width:1240px">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap">
+        <div>
+          <div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-accent-700);margin-bottom:6px">Fall / Winter 2026</div>
+          <h1 style="margin:0;font-weight:400;font-size:44px">Campaigns</h1>
+        </div>
+        <button class="btn btn-primary" style="white-space:nowrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>New campaign</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(300px, 1fr));gap:var(--space-4)">
+        <sc-for list="{{ campaignCards }}" as="c" hint-placeholder-count="5">
+          <button onClick="{{ c.open }}" class="card" style="text-align:left;font:inherit;color:inherit;cursor:pointer;padding:var(--space-4);gap:var(--space-3)" style-hover="box-shadow:var(--shadow-md);border-color:color-mix(in srgb, var(--color-text) 30%, transparent)">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <span class="card-kicker" style="color:var(--color-accent-700)">{{ c.season }}</span>
+              <sc-if value="{{ c.hasRisk }}" hint-placeholder-val="{{ false }}"><span class="tag" style="background:#fbeceb;color:#7a2520">{{ c.riskLabel }}</span></sc-if>
+              <sc-if value="{{ c.complete }}" hint-placeholder-val="{{ false }}"><span class="tag" style="background:var(--color-accent-100);color:var(--color-accent-800)">Complete</span></sc-if>
+            </div>
+            <span style="font-family:var(--font-heading);font-weight:600;font-size:24px;line-height:1.15">{{ c.name }}</span>
+            <div style="display:flex;align-items:center;gap:6px;font-size:13px;font-variant-numeric:tabular-nums;color:color-mix(in srgb, var(--color-text) 65%, transparent)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path></svg>
+              Launches {{ c.launch }} · {{ c.until }}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-top:var(--space-2)">
+              <div style="display:flex;justify-content:space-between;font-size:12px;font-variant-numeric:tabular-nums"><span>{{ c.ratioLabel }}</span><span>{{ c.pctLabel }}</span></div>
+              <div style="height:4px;border-radius:2px;background:var(--color-neutral-200);overflow:hidden"><div style="height:100%;background:var(--color-accent);width:{{ c.pct }}"></div></div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-top:var(--space-3);border-top:1px solid var(--color-divider)">
+              <div style="display:flex">
+                <sc-for list="{{ c.team }}" as="t" hint-placeholder-count="3"><span title="{{ t.name }}" style="width:26px;height:26px;margin-right:-7px;border-radius:50%;display:grid;place-items:center;font-size:10px;border:2px solid var(--color-bg);background:{{ t.bg }};color:{{ t.fg }}">{{ t.initials }}</span></sc-for>
+              </div>
+              <span style="display:flex;align-items:center;gap:4px;font-size:13px;color:var(--color-accent-700)">Open<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m9 18 6-6-6-6"></path></svg></span>
+            </div>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ show.asset }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-wrap:wrap;align-items:stretch;min-height:100%">
+      <section style="display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-6) var(--space-8);min-width:0;flex:2 1 520px">
+        <div style="display:flex;flex-direction:column;gap:var(--space-2)">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <button onClick="{{ av.openCampaign }}" class="tag tag-neutral" style="border:0;cursor:pointer;font:inherit;font-size:11px">{{ av.campaign }}</button>
+            <span class="tag tag-neutral">{{ av.channel }}</span>
+            <span class="tag" style="gap:6px;background:{{ av.chipBg }};color:{{ av.chipFg }}"><span style="width:6px;height:6px;border-radius:50%;background:{{ av.chipDot }}"></span>{{ av.status }}</span>
+          </div>
+          <h2 style="margin:0;font-size:32px;word-break:break-word">{{ av.name }}</h2>
+          <div style="display:flex;align-items:center;gap:6px;font-size:13px;font-variant-numeric:tabular-nums;color:{{ av.dueColor }}">
+            <sc-if value="{{ av.risk }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><path d="M4 22V15"></path></svg></sc-if>
+            {{ av.dueLine }}
+          </div>
+        </div>
+        <sc-if value="{{ av.superseded }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:var(--space-2) var(--space-3);border:1px solid #c28d41;border-radius:var(--radius-md);font-size:13px;color:#5a3b0a">
+            <span>Viewing {{ av.vLabel }}, superseded. Approvals apply to the latest version.</span>
+            <button onClick="{{ av.toLatest }}" class="btn btn-ghost" style="font-size:13px;color:#7d5411;white-space:nowrap">Go to {{ av.latestLabel }}</button>
+          </div>
+        </sc-if>
+        <div style="flex:1;display:grid;place-items:center;padding:var(--space-6);border:1px solid var(--color-divider);border-radius:var(--radius-lg);background:color-mix(in srgb, var(--color-surface) 60%, transparent);min-height:420px">
+          <div style="width:min(100%, {{ pv.maxW }});background:#fff;border-radius:var(--radius-md);box-shadow:var(--shadow-md);overflow:hidden">
+            <div style="display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid #eee;font-family:var(--font-body);font-size:12px;color:#2d2b2b">
+              <span style="width:22px;height:22px;border-radius:50%;border:1px solid #ddd;display:grid;place-items:center;font-family:var(--font-heading);font-weight:600;font-size:12px">N</span>
+              <span style="flex:1">{{ pv.frame }}</span>
+              <span style="font-size:11px;color:#9b9797;font-variant-numeric:tabular-nums">{{ pv.size }}</span>
+            </div>
+            <div style="position:relative;aspect-ratio:{{ pv.ratio }};background:{{ pv.bg }};color:{{ pv.ink }};padding:7%;display:flex;flex-direction:column;justify-content:space-between;gap:12px;overflow:hidden">
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-body);font-size:11px;letter-spacing:0.28em">
+                <span>NORTHWIND</span><span style="opacity:0.7;letter-spacing:0.12em">{{ pv.kicker }}</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <span style="font-family:var(--font-heading);font-weight:400;font-size:clamp(28px, 4.6vw, 64px);line-height:0.98;letter-spacing:-0.02em;text-wrap:balance;color:{{ pv.headInk }}">{{ pv.headline }}</span>
+                <span style="font-family:var(--font-body);font-size:14px;opacity:0.85;text-wrap:pretty">{{ pv.sub }}</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start">
+                <span style="font-family:var(--font-heading);font-weight:600;font-size:15px;padding:8px 16px;border:1px solid currentColor;border-radius:2px">{{ pv.cta }}</span>
+                <span style="font-family:var(--font-body);font-size:10px;opacity:0.75;line-height:1.4">{{ pv.fine }}</span>
+              </div>
+              <sc-for list="{{ pins }}" as="p" hint-placeholder-count="0">
+                <button onClick="{{ p.select }}" style="position:absolute;left:{{ p.x }};top:{{ p.y }};transform:translate(-50%,-50%);width:{{ p.size }};height:{{ p.size }};border-radius:50% 50% 50% 2px;display:grid;place-items:center;font-family:var(--font-body);font-size:11px;font-variant-numeric:tabular-nums;cursor:pointer;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);background:{{ p.bg }};color:#fff">{{ p.n }}</button>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-variant-numeric:tabular-nums;color:color-mix(in srgb, var(--color-text) 55%, transparent)">
+          <span>{{ av.vMeta }}</span><span>Click a pin to jump to its comment</span>
+        </div>
+      </section>
+
+      <aside style="display:flex;flex-direction:column;border-left:1px solid var(--color-divider);min-width:0;flex:1 1 360px;max-width:100%">
+        <div style="padding:var(--space-4) var(--space-4) var(--space-3);display:flex;flex-direction:column;gap:var(--space-2)">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:color-mix(in srgb, var(--color-text) 55%, transparent)">Version</span>
+            <button onClick="{{ av.openAudit }}" class="btn btn-ghost" style="font-size:12px;padding-block:2px;white-space:nowrap">View audit trail</button>
+          </div>
+          <div class="seg" style="width:100%">
+            <sc-for list="{{ versionOpts }}" as="v" hint-placeholder-count="3">
+              <button onClick="{{ v.go }}" class="seg-opt" style="flex:1;justify-content:center;flex-direction:column;gap:0;border-top:0;border-bottom:0;border-right:0;background:transparent;font:inherit;color:{{ v.fg }};box-shadow:{{ v.shadow }}">
+                <span style="font-size:14px;font-variant-numeric:tabular-nums">{{ v.label }}</span>
+                <span style="font-size:10px;opacity:0.7;font-variant-numeric:tabular-nums">{{ v.date }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="padding:var(--space-3) var(--space-4) var(--space-4);border-top:1px solid var(--color-divider);display:flex;flex-direction:column;gap:var(--space-3)">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:color-mix(in srgb, var(--color-text) 55%, transparent)">Approval path</span>
+            <span style="font-size:12px;color:color-mix(in srgb, var(--color-text) 55%, transparent)">{{ av.template }}</span>
+          </div>
+          <div style="display:flex">
+            <sc-for list="{{ stepper }}" as="s" hint-placeholder-count="3">
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0">
+                <div style="display:flex;align-items:center;width:100%">
+                  <span style="flex:1;height:1.5px;background:{{ s.left }}"></span>
+                  <sc-if value="{{ s.isApproved }}" hint-placeholder-val="{{ false }}"><span style="width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--color-accent-500);color:#fff"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span></sc-if>
+                  <sc-if value="{{ s.isReview }}" hint-placeholder-val="{{ false }}"><span style="width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;border:1.5px solid #c28d41;box-shadow:0 0 0 4px #fff3e4"><span style="width:10px;height:10px;border-radius:50%;background:#c28d41"></span></span></sc-if>
+                  <sc-if value="{{ s.isChanges }}" hint-placeholder-val="{{ false }}"><span style="width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:#c0473f;color:#fff"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></span></sc-if>
+                  <sc-if value="{{ s.isPending }}" hint-placeholder-val="{{ true }}"><span style="width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;border:1.5px dashed var(--color-neutral-400);font-size:12px;font-variant-numeric:tabular-nums;color:var(--color-neutral-600)">{{ s.n }}</span></sc-if>
+                  <span style="flex:1;height:1.5px;background:{{ s.right }}"></span>
+                </div>
+                <span style="font-family:var(--font-heading);font-weight:600;font-size:16px;line-height:1">{{ s.role }}</span>
+                <span style="font-size:11px;text-align:center;line-height:1.3;color:{{ s.color }}">{{ s.status }}</span>
+                <span style="font-size:11px;text-align:center;line-height:1.3;color:color-mix(in srgb, var(--color-text) 55%, transparent)">{{ s.who }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <sc-if value="{{ av.canAct }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-direction:column;gap:var(--space-2);margin-top:var(--space-2)">
+              <span style="font-size:13px;color:color-mix(in srgb, var(--color-text) 70%, transparent)">{{ av.actLine }}</span>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)">
+                <button onClick="{{ approve }}" class="btn btn-primary" style="padding:12px;font-size:16px;border-width:1.5px">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>Approve
+                </button>
+                <button onClick="{{ requestChanges }}" class="btn" style="padding:12px;font-size:16px;border:1px solid #c0473f;color:#a3342d" style-hover="background:#fbeceb" style-active="background:#f5d6d3">Request changes</button>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ av.isDone }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;align-items:center;gap:10px;padding:var(--space-3);border:1px solid var(--color-accent);border-radius:var(--radius-md);font-size:14px;color:var(--color-accent-800)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+              Fully approved. Cleared to ship.
+            </div>
+          </sc-if>
+        </div>
+        <div style="flex:1;border-top:1px solid var(--color-divider);display:flex;flex-direction:column;min-height:0">
+          <div style="padding:var(--space-3) var(--space-4) 0;display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:color-mix(in srgb, var(--color-text) 55%, transparent)">Comments on {{ av.vLabel }}</span>
+            <span style="font-size:12px;font-variant-numeric:tabular-nums;color:color-mix(in srgb, var(--color-text) 55%, transparent)">{{ av.commentCount }}</span>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:2px;padding:var(--space-2) var(--space-3)">
+            <sc-for list="{{ comments }}" as="c" hint-placeholder-count="3">
+              <sc-if value="{{ c.isSys }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;align-items:center;gap:8px;padding:6px 8px;font-size:12px;color:{{ c.sysColor }}">
+                  <span style="width:18px;height:18px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid currentColor">
+                    <sc-if value="{{ c.sysOk }}" hint-placeholder-val="{{ true }}"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></sc-if>
+                    <sc-if value="{{ c.sysBad }}" hint-placeholder-val="{{ false }}"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></sc-if>
+                  </span>
+                  <span style="flex:1">{{ c.text }}</span>
+                  <span style="font-variant-numeric:tabular-nums;opacity:0.75">{{ c.time }}</span>
+                </div>
+              </sc-if>
+              <sc-if value="{{ c.isUser }}" hint-placeholder-val="{{ true }}">
+                <div onClick="{{ c.select }}" style="display:flex;gap:10px;padding:10px 8px;border-radius:var(--radius-md);cursor:pointer;background:{{ c.bg }}" style-hover="background:color-mix(in srgb, var(--color-text) 4%, transparent)">
+                  <span style="width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:11px;background:{{ c.av.bg }};color:{{ c.av.fg }}">{{ c.av.initials }}</span>
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+                    <div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap">
+                      <span style="font-size:13px;font-weight:600">{{ c.name }}</span>
+                      <span style="font-size:11px;color:color-mix(in srgb, var(--color-text) 55%, transparent)">{{ c.role }} · {{ c.time }}</span>
+                      <sc-if value="{{ c.hasPin }}" hint-placeholder-val="{{ false }}"><span style="margin-left:auto;min-width:20px;height:20px;padding:0 5px;border-radius:50% 50% 50% 2px;display:grid;place-items:center;font-size:10px;font-variant-numeric:tabular-nums;color:#fff;background:{{ c.pinBg }}">{{ c.pinN }}</span></sc-if>
+                    </div>
+                    <p style="margin:0;font-size:13px;line-height:1.5;text-wrap:pretty">{{ c.text }}</p>
+                  </div>
+                </div>
+              </sc-if>
+            </sc-for>
+          </div>
+          <div style="padding:var(--space-3) var(--space-4) var(--space-4);border-top:1px solid var(--color-divider);display:flex;flex-direction:column;gap:var(--space-2)">
+            <textarea class="input" placeholder="{{ av.placeholder }}" value="{{ draft }}" onChange="{{ onDraft }}" onKeyDown="{{ onDraftKey }}" style="min-height:64px;font-size:13px;resize:none"></textarea>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:11px;color:color-mix(in srgb, var(--color-text) 50%, transparent)">Enter to post · text is attached to Request changes</span>
+              <button onClick="{{ post }}" class="btn btn-secondary" style="font-size:13px;padding:6px 14px">Comment</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ show.workflows }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:var(--space-8);display:flex;flex-direction:column;gap:var(--space-6);max-width:1240px">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap">
+        <div>
+          <div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-accent-700);margin-bottom:6px">Workspace settings</div>
+          <h1 style="margin:0;font-weight:400;font-size:44px">Approval paths</h1>
+        </div>
+        <p style="margin:0;font-size:14px;max-width:420px;color:color-mix(in srgb, var(--color-text) 65%, transparent)">Each asset is routed through a template when it is submitted. Routing rules pick the template automatically.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:300px minmax(0,1fr);gap:var(--space-6);align-items:start">
+        <div style="display:flex;flex-direction:column;gap:var(--space-2)">
+          <sc-for list="{{ wfList }}" as="w" hint-placeholder-count="5">
+            <button onClick="{{ w.go }}" class="card" style="text-align:left;font:inherit;color:inherit;cursor:pointer;gap:6px;border-color:{{ w.border }};box-shadow:{{ w.shadow }}" style-hover="border-color:color-mix(in srgb, var(--color-text) 35%, transparent)">
+              <span style="font-family:var(--font-heading);font-weight:600;font-size:18px;line-height:1.15">{{ w.name }}</span>
+              <span style="font-size:12px;color:color-mix(in srgb, var(--color-text) 65%, transparent)">{{ w.path }}</span>
+              <span style="font-size:11px;font-variant-numeric:tabular-nums;color:color-mix(in srgb, var(--color-text) 50%, transparent)">{{ w.used }}</span>
+            </button>
+          </sc-for>
+        </div>
+        <div class="card" style="padding:var(--space-6);gap:var(--space-4)">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-3)">
+            <div>
+              <h2 style="margin:0 0 4px">{{ wf.name }}</h2>
+              <p style="margin:0;font-size:14px;color:color-mix(in srgb, var(--color-text) 70%, transparent)">{{ wf.desc }}</p>
+            </div>
+            <span class="tag tag-accent">{{ wf.stepCount }}</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:var(--space-2)">
+            <span style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:color-mix(in srgb, var(--color-text) 55%, transparent)">Applies when</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ wf.trigger }}" as="t" hint-placeholder-count="2"><span class="tag tag-outline" style="color:var(--color-accent-700)">{{ t }}</span></sc-for></div>
+          </div>
+          <hr class="hr" style="margin:0">
+          <span style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:color-mix(in srgb, var(--color-text) 55%, transparent)">Steps</span>
+          <div style="display:flex;align-items:stretch;gap:var(--space-2);flex-wrap:wrap">
+            <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:var(--space-3);font-size:12px;color:color-mix(in srgb, var(--color-text) 55%, transparent)">
+              <span style="width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor"></span>Submitted
+            </div>
+            <sc-for list="{{ wf.steps }}" as="st" hint-placeholder-count="3">
+              <div style="display:flex;align-items:center;color:var(--color-neutral-500)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></div>
+              <div style="position:relative;display:flex;flex-direction:column;gap:8px;width:168px;padding:var(--space-3);border:1px solid var(--color-divider);border-top:2px solid var(--color-accent);border-radius:var(--radius-md);background:var(--color-bg)">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <span style="font-size:11px;font-variant-numeric:tabular-nums;color:color-mix(in srgb, var(--color-text) 55%, transparent)">Step {{ st.n }}</span>
+                  <button onClick="{{ st.remove }}" aria-label="Remove step" style="border:0;background:transparent;cursor:pointer;padding:2px;border-radius:var(--radius-sm);color:color-mix(in srgb, var(--color-text) 50%, transparent);display:grid" style-hover="color:#a3342d;background:#fbeceb"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+                </div>
+                <span style="font-family:var(--font-heading);font-weight:600;font-size:20px;line-height:1">{{ st.role }}</span>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <span style="width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:9px;background:{{ st.av.bg }};color:{{ st.av.fg }}">{{ st.av.initials }}</span>
+                  <span style="font-size:12px">{{ st.av.name }}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:11px;font-variant-numeric:tabular-nums;color:color-mix(in srgb, var(--color-text) 60%, transparent);padding-top:6px;border-top:1px solid var(--color-divider)"><span>{{ st.rule }}</span><span>SLA {{ st.sla }}</span></div>
+              </div>
+            </sc-for>
+            <div style="display:flex;align-items:center;color:var(--color-neutral-500)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></div>
+            <div style="position:relative;display:flex">
+              <button onClick="{{ toggleAdd }}" style="width:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1px dashed var(--color-neutral-400);border-radius:var(--radius-md);background:transparent;font:inherit;font-size:13px;color:var(--color-accent-700);cursor:pointer;padding:var(--space-3)" style-hover="border-color:var(--color-accent);background:var(--color-accent-100)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Add step
+              </button>
+              <sc-if value="{{ addOpen }}" hint-placeholder-val="{{ false }}">
+                <div style="position:absolute;top:calc(100% + 6px);left:0;z-index:5;min-width:180px;padding:4px;border:1px solid var(--color-divider);border-radius:var(--radius-md);background:var(--color-bg);box-shadow:var(--shadow-md);display:flex;flex-direction:column">
+                  <sc-for list="{{ addRoles }}" as="ar" hint-placeholder-count="2">
+                    <button onClick="{{ ar.add }}" style="display:flex;align-items:center;gap:8px;padding:7px 9px;border:0;background:transparent;border-radius:var(--radius-sm);font:inherit;font-size:13px;color:var(--color-text);text-align:left;cursor:pointer" style-hover="background:var(--color-accent-100)">
+                      <span style="width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:9px;background:{{ ar.av.bg }};color:{{ ar.av.fg }}">{{ ar.av.initials }}</span>{{ ar.role }}
+                    </button>
+                  </sc-for>
+                  <sc-if value="{{ addEmpty }}" hint-placeholder-val="{{ false }}"><span style="padding:7px 9px;font-size:12px;color:color-mix(in srgb, var(--color-text) 55%, transparent)">All roles are in this path.</span></sc-if>
+                </div>
+              </sc-if>
+            </div>
+            <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:var(--space-3);font-size:12px;color:var(--color-accent-700)">
+              <span style="width:10px;height:10px;border-radius:50%;background:var(--color-accent)"></span>Ready to ship
+            </div>
+          </div>
+          <hr class="hr" style="margin:0">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:var(--space-4);font-size:13px">
+            <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:color-mix(in srgb, var(--color-text) 55%, transparent)">On changes requested</span><span>Return to submitter. Approved steps re-run on the new version.</span></div>
+            <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:color-mix(in srgb, var(--color-text) 55%, transparent)">At risk when</span><span>Remaining SLA exceeds time to the asset's launch date.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ show.audit }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:var(--space-8);display:flex;flex-direction:column;gap:var(--space-6);max-width:880px">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap">
+        <div>
+          <div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-accent-700);margin-bottom:6px">Audit trail</div>
+          <h1 style="margin:0;font-weight:400;font-size:40px;word-break:break-word">{{ au.name }}</h1>
+        </div>
+        <div class="field" style="width:280px">
+          <label>Asset</label>
+          <select class="input" value="{{ assetId }}" onChange="{{ onAuditAsset }}">
+            <sc-for list="{{ assetOptions }}" as="o" hint-placeholder-count="1"><option value="{{ o.id }}">{{ o.name }}</option></sc-for>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;gap:var(--space-4);flex-wrap:wrap;font-size:13px;padding:var(--space-3) 0;border-top:1px solid var(--color-divider);border-bottom:1px solid var(--color-divider)">
+        <span>{{ au.campaign }}</span><span style="color:var(--color-neutral-400)">/</span><span>{{ au.path }}</span><span style="color:var(--color-neutral-400)">/</span>
+        <span class="tag" style="gap:6px;background:{{ au.chipBg }};color:{{ au.chipFg }}"><span style="width:6px;height:6px;border-radius:50%;background:{{ au.chipDot }}"></span>{{ au.status }}</span>
+        <button onClick="{{ au.open }}" class="btn btn-ghost" style="margin-left:auto;font-size:13px;padding-block:0;white-space:nowrap">Open review</button>
+      </div>
+      <div style="display:flex;flex-direction:column">
+        <sc-for list="{{ auditRows }}" as="e" hint-placeholder-count="5">
+          <div style="display:grid;grid-template-columns:120px 24px minmax(0,1fr);gap:var(--space-3)">
+            <span style="font-size:12px;font-variant-numeric:tabular-nums;text-align:right;padding-top:2px;color:color-mix(in srgb, var(--color-text) 60%, transparent)">{{ e.time }}</span>
+            <div style="display:flex;flex-direction:column;align-items:center">
+              <span style="width:14px;height:14px;margin-top:4px;flex:none;border-radius:50%;border:1.5px solid {{ e.dot }};background:{{ e.fill }}"></span>
+              <span style="flex:1;width:1px;background:{{ e.line }}"></span>
+            </div>
+            <div style="display:flex;gap:10px;padding-bottom:var(--space-6)">
+              <span style="width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:10px;background:{{ e.av.bg }};color:{{ e.av.fg }}">{{ e.av.initials }}</span>
+              <div style="display:flex;flex-direction:column;gap:2px">
+                <span style="font-size:14px"><span style="font-weight:600">{{ e.name }}</span> <span style="color:color-mix(in srgb, var(--color-text) 60%, transparent)">({{ e.role }})</span> {{ e.text }}</span>
+                <span style="font-size:12px;color:{{ e.dot }}">{{ e.label }}</span>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  </main>
+</div>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:10px 16px;border:1px solid var(--color-divider);border-left:0;border-radius:var(--radius-md);background:var(--color-bg);box-shadow:var(--shadow-lg);font-size:14px;z-index:20">
+    <span style="width:8px;height:8px;border-radius:50%;background:{{ toastDot }}"></span>{{ toast }}
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;role&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Brand&quot;,&quot;Legal&quot;,&quot;Exec&quot;],&quot;default&quot;:&quot;Legal&quot;,&quot;tsType&quot;:&quot;'Brand'|'Legal'|'Exec'&quot;},&quot;startScreen&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;dashboard&quot;,&quot;campaigns&quot;,&quot;asset&quot;,&quot;workflows&quot;,&quot;audit&quot;],&quot;default&quot;:&quot;dashboard&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+const TODAY = new Date('2026-10-10T00:00:00');
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const D = s => new Date(s + 'T00:00:00');
+const fmt = s => { const d = D(s); return MON[d.getMonth()] + ' ' + d.getDate(); };
+const daysFrom = s => Math.round((D(s) - TODAY) / 86400000);
+const P = {
+  JM: { name: 'Jane Morales', role: 'Brand', bg: '#d5ecd6', fg: '#1d4b26' },
+  PS: { name: 'Priya Shah', role: 'Legal', bg: '#ffe3bf', fg: '#5a3b0a' },
+  DO: { name: 'David Okafor', role: 'Exec', bg: '#e1e4ea', fg: '#2a3242' },
+  LF: { name: 'Lena Fischer', role: 'Marketing lead', bg: '#eae7e7', fg: '#2d2b2b' },
+  MR: { name: 'Marco Ruiz', role: 'Studio Halden', bg: '#f7dcd9', fg: '#6b1f1b' },
+  AK: { name: 'Aiko Kato', role: 'Content design', bg: '#ece3f3', fg: '#3d2a52' },
+};
+const REVIEWER = { Brand: 'JM', Legal: 'PS', Exec: 'DO', Production: 'AK', Producer: 'LF' };
+const STATUS = {
+  'Approved': { bg: '#eef7ee', fg: '#1d4b26', dot: '#4f9f5a' },
+  'In Review': { bg: '#fff3e4', fg: '#5a3b0a', dot: '#c28d41' },
+  'Changes Requested': { bg: '#fbeceb', fg: '#7a2520', dot: '#c0473f' },
+  'Pending': { bg: '#f1eeee', fg: '#605d5d', dot: '#bab6b6' },
+};
+const CODE = { A: 'Approved', R: 'In Review', C: 'Changes Requested', P: 'Pending' };
+const CAMPAIGNS = [
+  { id: 'c1', name: 'Black Friday 2026', season: 'Q4 · Promotional', launch: '2026-11-27', owner: 'LF', desc: 'Sitewide 40% event across social, paid, email, web and store windows. Every price claim routes through Legal.' },
+  { id: 'c2', name: 'Holiday Gift Guide', season: 'Q4 · Editorial', launch: '2026-11-16', owner: 'AK', desc: 'Curated gift edit by recipient and price point, running in email, web and Instagram from mid-November.' },
+  { id: 'c3', name: 'Cyber Monday Flash', season: 'Q4 · Promotional', launch: '2026-11-30', owner: 'LF', desc: 'A 24-hour online-only flash sale with a homepage takeover and SMS countdown.' },
+  { id: 'c4', name: 'Spring Launch 2027', season: 'Q1 · Product launch', launch: '2027-02-15', owner: 'AK', desc: 'The spring collection: lookbook, launch email and in-store refresh.' },
+  { id: 'c5', name: 'Fall Clearance', season: 'Q3 · Promotional', launch: '2026-10-14', owner: 'LF', desc: 'End-of-season markdowns. All assets approved and scheduled.' },
+];
+const FRAMES = {
+  social: { ratio: '1 / 1', maxW: '480px', frame: '@northwindgoods · Instagram feed', size: '1080 × 1080' },
+  story: { ratio: '9 / 16', maxW: '300px', frame: '@northwindgoods · Story', size: '1080 × 1920' },
+  email: { ratio: '4 / 3', maxW: '600px', frame: 'Email · header module', size: '600 × 450' },
+  banner: { ratio: '16 / 7', maxW: '760px', frame: 'northwindgoods.com · homepage', size: '1440 × 630' },
+  signage: { ratio: '3 / 4', maxW: '380px', frame: 'In-store window · A1 poster', size: '594 × 841 mm' },
+};
+const TEMPLATE_OF = { 3: 'Promo with price claim', 2: 'Lifecycle email', 1: 'Standard social' };
+
+function mk(o) {
+  const steps = o.path.map(([role, c]) => ({ role, who: REVIEWER[role], status: CODE[c] }));
+  const vs = o.versions || [{ date: 'Oct 6', comments: [] }];
+  const versions = vs.map((v, i) => ({ label: 'v' + (i + 1), date: v.date, author: v.author || o.author || 'MR', preview: { ...FRAMES[o.kind], ...o.preview, ...(v.preview || {}) }, comments: v.comments || [] }));
+  let audit = o.audit;
+  if (!audit) {
+    const last = versions[versions.length - 1];
+    audit = [];
+    versions.forEach(v => audit.unshift({ who: v.author, type: 'upload', text: (v.label === 'v1' ? 'submitted ' : 'uploaded ') + v.label, time: v.date + ', 10:05' }));
+    let h = 11;
+    steps.forEach(s => {
+      if (s.status === 'Approved') audit.unshift({ who: s.who, type: 'approved', text: 'approved ' + last.label, time: last.date + ', ' + (h++) + ':2' + h });
+      if (s.status === 'Changes Requested') audit.unshift({ who: s.who, type: 'changes', text: 'requested changes on ' + last.label, time: last.date + ', ' + (h++) + ':4' + h });
+    });
+    audit.push({ who: 'LF', type: 'route', text: 'routed via “' + (TEMPLATE_OF[steps.length] || 'Custom') + '”', time: versions[0].date + ', 10:05' });
+  }
+  return { ...o, steps, versions, audit };
+}
+
+const ASSETS = [
+  mk({ id: 'a1', name: 'BF_Hero_Instagram_v3', campaign: 'c1', channel: 'Social · Instagram', kind: 'social', deadline: '2026-10-12',
+    path: [['Brand', 'A'], ['Legal', 'R'], ['Exec', 'P']],
+    preview: { bg: '#1f1e1c', ink: '#f3f2f2', headInk: '#f3f2f2' },
+    versions: [
+      { date: 'Oct 5', preview: { bg: '#7a1f1b', kicker: 'BLACK FRIDAY', headline: 'Up to 50% off', sub: 'Our biggest sale of the year', cta: 'Shop now', fine: '' },
+        comments: [
+          { who: 'PS', time: 'Oct 6, 09:12', pin: [30, 48], text: '“Up to 50%” needs to be true for at least 10% of SKUs. Merch says it is 4%. Please restate the offer.' },
+          { who: 'JM', time: 'Oct 6, 10:30', pin: [20, 10], text: 'Logo lockup is under the minimum size from the brand guide. Also, red is off-palette for Q4.' },
+          { who: 'PS', time: 'Oct 6, 11:02', sys: 'changes', text: 'Legal requested changes on v1' },
+        ] },
+      { date: 'Oct 7', preview: { kicker: 'BLACK FRIDAY', headline: '40% off sitewide', sub: 'Nov 27 – Nov 30', cta: 'Shop the sale', fine: 'Exclusions apply.', headInk: '#e1ad66' },
+        comments: [
+          { who: 'JM', time: 'Oct 7, 15:40', pin: [50, 52], text: 'Much better. Gold headline works on Ink Black. Keep it.' },
+          { who: 'PS', time: 'Oct 8, 09:05', pin: [22, 86], text: 'The disclaimer needs the offer end date and time zone, at a legible size.' },
+          { who: 'PS', time: 'Oct 8, 09:06', sys: 'changes', text: 'Legal requested changes on v2' },
+        ] },
+      { date: 'Oct 9', preview: { kicker: 'BLACK FRIDAY', headline: '40% off sitewide.', sub: 'Thursday to Sunday, online and in store', cta: 'Shop the sale', fine: 'Exclusions apply. Offer ends 11/30/26 at 11:59 PM PT. See northwindgoods.com/terms.', headInk: '#e1ad66' },
+        comments: [
+          { who: 'MR', time: 'Oct 9, 11:40', pin: null, text: 'v3 is up. Added end date and terms link, bumped disclaimer to 10pt.' },
+          { who: 'JM', time: 'Oct 9, 16:02', sys: 'approved', text: 'Brand approved v3 · routed to Legal' },
+          { who: 'PS', time: 'Oct 10, 09:18', pin: [40, 88], text: 'Checking the end date against the promo calendar. Is it Nov 30 or Dec 1 for the in-store leg?' },
+          { who: 'MR', time: 'Oct 10, 09:31', pin: null, text: 'Promo calendar says Nov 30, 11:59 PM PT for both. Store ops confirmed.' },
+        ] },
+    ],
+    audit: [
+      { who: 'JM', type: 'approved', text: 'approved v3', time: 'Oct 9, 16:02' },
+      { who: 'MR', type: 'upload', text: 'uploaded v3', time: 'Oct 9, 11:40' },
+      { who: 'PS', type: 'changes', text: 'requested changes on v2', time: 'Oct 8, 09:06' },
+      { who: 'JM', type: 'approved', text: 'approved v2', time: 'Oct 7, 15:42' },
+      { who: 'MR', type: 'upload', text: 'uploaded v2', time: 'Oct 7, 13:15' },
+      { who: 'PS', type: 'changes', text: 'requested changes on v1', time: 'Oct 6, 11:02' },
+      { who: 'JM', type: 'changes', text: 'requested changes on v1', time: 'Oct 6, 10:30' },
+      { who: 'MR', type: 'upload', text: 'submitted v1', time: 'Oct 5, 17:48' },
+      { who: 'LF', type: 'route', text: 'routed via “Promo with price claim” (price claim detected)', time: 'Oct 5, 17:48' },
+    ] }),
+  mk({ id: 'a3', name: 'BF_Paid_Meta_Carousel', campaign: 'c1', channel: 'Paid · Meta', kind: 'social', deadline: '2026-10-09',
+    path: [['Brand', 'A'], ['Legal', 'C'], ['Exec', 'P']],
+    preview: { bg: '#e9e1d3', ink: '#201f1d', headInk: '#201f1d', kicker: 'CARD 1 OF 5', headline: 'Doorbusters from $9', sub: 'Black Friday starts Thursday', cta: 'Shop doorbusters', fine: 'While supplies last.' },
+    versions: [{ date: 'Oct 4' }, { date: 'Oct 7', comments: [
+      { who: 'JM', time: 'Oct 7, 12:10', sys: 'approved', text: 'Brand approved v2 · routed to Legal' },
+      { who: 'PS', time: 'Oct 8, 14:20', pin: [45, 50], text: '“From $9” needs the qualifying SKU count in the disclosure, or we drop the price point.' },
+      { who: 'PS', time: 'Oct 8, 14:21', sys: 'changes', text: 'Legal requested changes on v2' },
+      { who: 'MR', time: 'Oct 8, 16:05', pin: null, text: 'Pulling the SKU list from merch now. v3 tomorrow morning.' },
+    ] }] }),
+  mk({ id: 'a10', name: 'Cyber_Homepage_Takeover', campaign: 'c3', channel: 'Web · Homepage', kind: 'banner', deadline: '2026-10-13', author: 'AK',
+    path: [['Brand', 'C'], ['Legal', 'P'], ['Exec', 'P']],
+    preview: { bg: '#14202e', ink: '#e8f0ff', headInk: '#7cf0d0', kicker: 'CYBER MONDAY', headline: '24 hours. 50% off online.', sub: 'Monday, Nov 30 · midnight to midnight', cta: 'Set a reminder', fine: 'Online only. Exclusions apply.' },
+    versions: [{ date: 'Oct 8', comments: [
+      { who: 'JM', time: 'Oct 9, 10:14', pin: [30, 45], text: 'The neon mint is off-palette. Use the Cyber accent from the Q4 kit.' },
+      { who: 'JM', time: 'Oct 9, 10:15', sys: 'changes', text: 'Brand requested changes on v1' },
+    ] }] }),
+  mk({ id: 'a11', name: 'GiftGuide_Promo_Email_20off', campaign: 'c2', channel: 'Email · Promo', kind: 'email', deadline: '2026-10-16', author: 'AK',
+    path: [['Brand', 'A'], ['Legal', 'R']],
+    preview: { bg: '#2f4a3a', ink: '#f3f2f2', headInk: '#f3f2f2', kicker: 'GIFT GUIDE', headline: '20% off gifts for him', sub: 'Knitwear, leather goods and the good socks', cta: 'Shop gifts for him', fine: 'Code GIFT20. Ends 11/22.' },
+    versions: [{ date: 'Oct 8', comments: [{ who: 'JM', time: 'Oct 9, 09:40', sys: 'approved', text: 'Brand approved v1 · routed to Legal' }] }] }),
+  mk({ id: 'a2', name: 'Holiday_Email_Header', campaign: 'c2', channel: 'Email · Newsletter', kind: 'email', deadline: '2026-10-14', author: 'AK',
+    path: [['Brand', 'R'], ['Legal', 'P']],
+    preview: { bg: '#5a2a26', ink: '#f8f4f4', headInk: '#f8f4f4', kicker: 'HOLIDAY 2026', headline: 'Gifts they’ll keep', sub: 'Two hundred ideas, every one under $100', cta: 'Start browsing', fine: '' },
+    versions: [{ date: 'Oct 8' }, { date: 'Oct 9', comments: [{ who: 'AK', time: 'Oct 9, 17:20', pin: [50, 40], text: 'Swapped the hero to the knitwear set per Lena’s note.' }] }] }),
+  mk({ id: 'a5', name: 'BF_InStore_Window_A1', campaign: 'c1', channel: 'In-store · Window', kind: 'signage', deadline: '2026-10-15',
+    path: [['Brand', 'A'], ['Legal', 'A'], ['Exec', 'R']],
+    preview: { bg: '#1f1e1c', ink: '#f3f2f2', headInk: '#e1ad66', kicker: 'BLACK FRIDAY', headline: '40% off everything*', sub: 'Thursday to Sunday', cta: 'Ask an associate', fine: '*Exclusions apply. See associate for details.' },
+    versions: [{ date: 'Oct 6' }, { date: 'Oct 8' }] }),
+  mk({ id: 'a12', name: 'BF_Price_Banner_Web', campaign: 'c1', channel: 'Web · Category banner', kind: 'banner', deadline: '2026-10-18', author: 'AK',
+    path: [['Brand', 'A'], ['Legal', 'R'], ['Exec', 'P']],
+    preview: { bg: '#efe9df', ink: '#201f1d', headInk: '#7d5411', kicker: 'BLACK FRIDAY', headline: 'Outerwear, 40% off', sub: 'Wool coats from $119', cta: 'Shop outerwear', fine: 'Prices as marked. Exclusions apply.' } }),
+  mk({ id: 'a6', name: 'Cyber_SMS_Teaser', campaign: 'c3', channel: 'SMS · MMS', kind: 'social', deadline: '2026-10-20', author: 'AK',
+    path: [['Brand', 'R'], ['Legal', 'P']],
+    preview: { bg: '#203040', ink: '#e8eef5', headInk: '#e8eef5', kicker: 'CYBER MONDAY', headline: 'Monday. Midnight. 24 hours.', sub: 'You’ll get the link first.', cta: 'Reply Y to save', fine: 'Msg & data rates may apply. Reply STOP to opt out.' } }),
+  mk({ id: 'a7', name: 'Spring_Lookbook_Cover', campaign: 'c4', channel: 'Web · Lookbook', kind: 'signage', deadline: '2027-01-12', author: 'AK',
+    path: [['Brand', 'R']],
+    preview: { bg: '#dfe7d6', ink: '#1f1e1c', headInk: '#2a4a2e', kicker: 'SPRING 2027', headline: 'New growth', sub: 'The spring collection', cta: 'View lookbook', fine: '' } }),
+  mk({ id: 'a4', name: 'GiftGuide_Web_Banner_1440', campaign: 'c2', channel: 'Web · Homepage', kind: 'banner', deadline: '2026-10-20', author: 'AK', approvedToday: true,
+    path: [['Brand', 'A'], ['Exec', 'A']],
+    preview: { bg: '#7d2f2a', ink: '#f8f4f4', headInk: '#f8f4f4', kicker: 'HOLIDAY 2026', headline: 'The Gift Guide is here', sub: 'By recipient, by budget', cta: 'Explore', fine: '' },
+    versions: [{ date: 'Oct 9' }, { date: 'Oct 10' }] }),
+  mk({ id: 'a8', name: 'Holiday_Story_Countdown', campaign: 'c2', channel: 'Social · Story', kind: 'story', deadline: '2026-10-18', approvedToday: true,
+    path: [['Brand', 'A']],
+    preview: { bg: '#2f4a3a', ink: '#f3f2f2', headInk: '#f3f2f2', kicker: '6 DAYS', headline: 'The Gift Guide drops Monday', sub: 'Tap to get notified', cta: 'Remind me', fine: '' },
+    versions: [{ date: 'Oct 10' }] }),
+  mk({ id: 'a13', name: 'BF_Story_Teaser_15s', campaign: 'c1', channel: 'Social · Story', kind: 'story', deadline: '2026-10-06',
+    path: [['Brand', 'A']],
+    preview: { bg: '#1f1e1c', ink: '#f3f2f2', headInk: '#e1ad66', kicker: 'SOON', headline: 'Something big this Thursday', sub: '', cta: 'Remind me', fine: '' } }),
+  mk({ id: 'a14', name: 'BF_Email_Earlybird', campaign: 'c1', channel: 'Email · VIP', kind: 'email', deadline: '2026-10-07', author: 'AK',
+    path: [['Brand', 'A'], ['Legal', 'A']],
+    preview: { bg: '#1f1e1c', ink: '#f3f2f2', headInk: '#e1ad66', kicker: 'VIP EARLY ACCESS', headline: 'You’re in a day early', sub: '40% off for members from Wednesday', cta: 'Get early access', fine: 'Members only. Exclusions apply.' } }),
+  mk({ id: 'a9', name: 'FallClearance_Email_Final', campaign: 'c5', channel: 'Email · Promo', kind: 'email', deadline: '2026-10-08', author: 'AK',
+    path: [['Brand', 'A'], ['Legal', 'A']],
+    preview: { bg: '#8a5a2b', ink: '#fff6ea', headInk: '#fff6ea', kicker: 'FALL CLEARANCE', headline: 'Last call, up to 60% off', sub: 'Final markdowns on fall', cta: 'Shop clearance', fine: 'Up to 60% applies to select styles.' } }),
+];
+
+const WORKFLOWS = [
+  { id: 'promo', name: 'Promo with price claim', desc: 'For any asset that states a price, discount or offer.', trigger: ['Copy contains %, $ or “off”', 'Any channel'], used: 14,
+    steps: [{ role: 'Brand', sla: '24h', rule: 'Any one' }, { role: 'Legal', sla: '48h', rule: 'Required' }, { role: 'Exec', sla: '24h', rule: 'Required' }] },
+  { id: 'social', name: 'Standard social', desc: 'Organic social posts with no offer or claim.', trigger: ['Instagram, TikTok, Pinterest', 'No price claim'], used: 31,
+    steps: [{ role: 'Brand', sla: '24h', rule: 'Any one' }] },
+  { id: 'email', name: 'Lifecycle email', desc: 'Newsletters and triggered emails. Legal checks unsubscribe and disclosures.', trigger: ['Channel: Email'], used: 9,
+    steps: [{ role: 'Brand', sla: '24h', rule: 'Any one' }, { role: 'Legal', sla: '24h', rule: 'Required' }] },
+  { id: 'signage', name: 'In-store signage', desc: 'Window and in-store print. Production checks the printer proof last.', trigger: ['Channel: In-store'], used: 6,
+    steps: [{ role: 'Brand', sla: '24h', rule: 'Any one' }, { role: 'Legal', sla: '48h', rule: 'Required' }, { role: 'Exec', sla: '24h', rule: 'Required' }, { role: 'Production', sla: '48h', rule: 'Required' }] },
+  { id: 'agency', name: 'Agency submission', desc: 'Work from external studios gets a producer check before it reaches reviewers.', trigger: ['Submitted by an external user'], used: 11,
+    steps: [{ role: 'Producer', sla: '12h', rule: 'Required' }, { role: 'Brand', sla: '24h', rule: 'Any one' }, { role: 'Exec', sla: '24h', rule: 'Required' }] },
+];
+
+const av = code => ({ initials: code, bg: P[code].bg, fg: P[code].fg, name: P[code].name });
+const nowStr = () => { const d = new Date(); return 'Oct 10, ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const MUTED = 'color-mix(in srgb, var(--color-text) 55%, transparent)';
+const RED = '#a3342d';
+
+class Component extends DCLogic {
+  state = {
+    screen: this.props.startScreen ?? 'dashboard', campaignId: 'c1', assetId: 'a1', vIdx: 2, activePin: null,
+    assets: structuredClone(ASSETS), workflows: structuredClone(WORKFLOWS), wfId: 'promo', addOpen: false,
+    filter: 'mine', search: '', draft: '', toast: null, toastDot: '#4f9f5a',
+  };
+
+  info(a) {
+    const ci = a.steps.findIndex(x => x.status !== 'Approved');
+    const done = ci < 0;
+    const blocked = a.steps.some(x => x.status === 'Changes Requested');
+    const status = blocked ? 'Changes Requested' : done ? 'Approved' : a.steps[ci].status;
+    const d = daysFrom(a.deadline);
+    const rem = done ? 0 : a.steps.length - ci;
+    return { ci, done, blocked, status, d, rem, risk: !done && (d < 0 || d <= rem + 1) };
+  }
+  go = screen => this.setState({ screen, addOpen: false });
+  openAsset = id => { const a = this.state.assets.find(x => x.id === id); this.setState({ screen: 'asset', assetId: id, vIdx: a.versions.length - 1, activePin: null, draft: '' }); };
+  openCampaign = id => this.setState({ screen: 'campaign', campaignId: id });
+  flash(toast, toastDot) { clearTimeout(this._t); this.setState({ toast, toastDot }); this._t = setTimeout(() => this.setState({ toast: null }), 3200); }
+  componentWillUnmount() { clearTimeout(this._t); }
+
+  act(kind) {
+    const s = this.state;
+    const assets = structuredClone(s.assets);
+    const a = assets.find(x => x.id === s.assetId);
+    let ci = a.steps.findIndex(x => x.status !== 'Approved');
+    if (ci < 0) return;
+    const st = a.steps[ci], v = a.versions[a.versions.length - 1], t = nowStr();
+    if (s.draft.trim()) v.comments.push({ who: st.who, time: t, pin: null, text: s.draft.trim() });
+    if (kind === 'approve') {
+      st.status = 'Approved';
+      const next = a.steps[ci + 1];
+      if (next) next.status = 'In Review'; else a.approvedToday = true;
+      v.comments.push({ who: st.who, time: t, sys: 'approved', text: `${st.role} approved ${v.label}` + (next ? ` · routed to ${next.role}` : ' · cleared to ship') });
+      a.audit.unshift({ who: st.who, type: 'approved', text: 'approved ' + v.label, time: t });
+      this.setState({ assets, draft: '' });
+      this.flash(next ? `${st.role} approved ${v.label}. Routed to ${P[next.who].name} (${next.role}).` : `${a.name} is fully approved.`, '#4f9f5a');
+    } else {
+      st.status = 'Changes Requested';
+      v.comments.push({ who: st.who, time: t, sys: 'changes', text: `${st.role} requested changes on ${v.label}` });
+      a.audit.unshift({ who: st.who, type: 'changes', text: 'requested changes on ' + v.label, time: t });
+      this.setState({ assets, draft: '' });
+      this.flash(`Changes requested. ${P[a.versions[a.versions.length - 1].author].name} has been notified.`, '#c0473f');
+    }
+  }
+  post = () => {
+    const s = this.state, text = s.draft.trim();
+    if (!text) return;
+    const me = REVIEWER[this.props.role ?? 'Legal'];
+    const assets = structuredClone(s.assets);
+    const a = assets.find(x => x.id === s.assetId);
+    a.versions[s.vIdx].comments.push({ who: me, time: nowStr(), pin: null, text });
+    this.setState({ assets, draft: '' });
+  };
+
+  renderVals() {
+    const s = this.state, role = this.props.role ?? 'Legal', meCode = REVIEWER[role];
+    const camp = id => CAMPAIGNS.find(c => c.id === id);
+    const A = s.assets;
+    const row = a => {
+      const i = this.info(a), cur = i.done ? null : a.steps[i.ci], st = STATUS[i.status];
+      return {
+        id: a.id, name: a.name, campaign: camp(a.campaign).name, channel: a.channel, status: i.status,
+        thumb: a.versions[a.versions.length - 1].preview.bg,
+        chipBg: st.bg, chipFg: st.fg, chipDot: st.dot,
+        stage: i.done ? 'Complete' : `${cur.role} · step ${i.ci + 1} of ${a.steps.length}`,
+        dots: a.steps.map(x => ({ bg: STATUS[x.status].dot, title: x.role + ': ' + x.status })),
+        hasReviewer: !!cur, av: cur ? av(cur.who) : null, reviewerName: cur ? P[cur.who].name : 'All steps done',
+        due: fmt(a.deadline), dueSub: i.done ? 'Approved' : i.d < 0 ? `${-i.d}d overdue` : i.d === 0 ? 'Due today' : i.d === 1 ? '1 day left' : `${i.d} days left`,
+        dueColor: i.risk ? RED : 'var(--color-text)', subColor: i.risk ? RED : MUTED, risk: i.risk,
+        open: () => this.openAsset(a.id),
+      };
+    };
+    const open = A.filter(a => !this.info(a).done);
+    const mine = open.filter(a => { const i = this.info(a); return a.steps[i.ci].role === role && a.steps[i.ci].status !== 'Changes Requested'; });
+    const risk = open.filter(a => this.info(a).risk);
+    const blocked = open.filter(a => this.info(a).blocked);
+    const today = A.filter(a => a.approvedToday);
+    const setF = f => () => this.setState({ filter: f, screen: 'dashboard', search: '' });
+    const metricCards = [
+      { label: 'Awaiting my review', value: mine.length, sub: `${role} is the active step`, dot: '#c28d41', f: 'mine' },
+      { label: 'At risk of missing launch', value: risk.length, sub: 'Not enough review time left', dot: '#c0473f', f: 'risk' },
+      { label: 'Approved today', value: today.length, sub: 'Cleared to ship', dot: '#4f9f5a', f: 'approved' },
+      { label: 'Blocked', value: blocked.length, sub: 'Changes requested', dot: '#c0473f', f: 'blocked' },
+    ].map(m => ({ ...m, go: setF(m.f), border: s.filter === m.f && s.screen === 'dashboard' ? 'var(--color-accent)' : 'var(--color-divider)', bg: s.filter === m.f ? 'color-mix(in srgb, var(--color-accent) 5%, transparent)' : 'transparent' }));
+    const FL = [['mine', 'Needs me'], ['risk', 'At risk'], ['blocked', 'Blocked'], ['open', 'All open'], ['approved', 'Approved today']];
+    const filters = FL.map(([f, label]) => ({ label, go: setF(f), fg: s.filter === f ? 'var(--color-accent-700)' : 'var(--color-text)', shadow: s.filter === f ? 'inset 0 0 0 1px var(--color-accent)' : 'none' }));
+    const byDue = (x, y) => x.deadline.localeCompare(y.deadline);
+    let list, tableTitle;
+    const q = s.search.trim().toLowerCase();
+    if (s.screen === 'campaign') { list = A.filter(a => a.campaign === s.campaignId).sort(byDue); tableTitle = 'Assets'; }
+    else if (q) { list = A.filter(a => (a.name + ' ' + camp(a.campaign).name + ' ' + a.channel).toLowerCase().includes(q)); tableTitle = `Results for “${s.search.trim()}”`; }
+    else { list = { mine, risk, blocked, open, approved: today }[s.filter].slice().sort(byDue); tableTitle = FL.find(f => f[0] === s.filter)[1]; }
+    const rows = list.map(row);
+
+    const campStats = c => { const as = A.filter(a => a.campaign === c.id); const ap = as.filter(a => this.info(a).done).length; const rk = as.filter(a => this.info(a).risk).length; const pct = as.length ? Math.round(ap / as.length * 100) : 0; return { as, ap, rk, pct }; };
+    const campaignCards = CAMPAIGNS.map(c => {
+      const { as, ap, rk, pct } = campStats(c);
+      const team = [c.owner, ...new Set(as.flatMap(a => a.steps.map(x => x.who)))].filter((v, i, arr) => arr.indexOf(v) === i).slice(0, 5).map(av);
+      const dl = daysFrom(c.launch);
+      return { name: c.name, season: c.season, launch: fmt(c.launch), until: dl < 0 ? 'live' : `${dl} days`, ratioLabel: `${ap} of ${as.length} assets approved`, pctLabel: pct + '%', pct: pct + '%', team, hasRisk: rk > 0, riskLabel: `${rk} at risk`, complete: ap === as.length, open: () => this.openCampaign(c.id) };
+    });
+    const sideCampaigns = CAMPAIGNS.filter(c => c.id !== 'c5').map(c => { const { as, ap, rk } = campStats(c); return { name: c.name, ratio: `${ap}/${as.length}`, dot: rk ? '#c0473f' : 'var(--color-accent-400)', open: () => this.openCampaign(c.id) }; });
+    const C = camp(s.campaignId), cs = campStats(C);
+    const cd = { name: C.name, season: C.season, desc: C.desc, pct: cs.pct + '%', pctLabel: `${cs.ap} of ${cs.as.length} approved`,
+      stats: [{ label: 'Launch', value: fmt(C.launch) + ', ' + D(C.launch).getFullYear() }, { label: 'Assets', value: String(cs.as.length) }, { label: 'At risk', value: String(cs.rk), color: cs.rk ? RED : 'var(--color-text)' }, { label: 'Owner', value: P[C.owner].name }] };
+
+    const a = A.find(x => x.id === s.assetId) || A[0];
+    const ai = this.info(a), last = a.versions.length - 1, vIdx = Math.min(s.vIdx, last), v = a.versions[vIdx], ast = STATUS[ai.status];
+    const isLatest = vIdx === last, cur = ai.done ? null : a.steps[ai.ci];
+    let pinN = 0;
+    const pinMap = {};
+    v.comments.forEach((c, i) => { if (c.pin) pinMap[i] = ++pinN; });
+    const pins = v.comments.map((c, i) => c.pin ? { n: pinMap[i], x: c.pin[0] + '%', y: c.pin[1] + '%', size: s.activePin === i ? '30px' : '24px', bg: s.activePin === i ? 'var(--color-accent-700)' : '#c28d41', select: () => this.setState({ activePin: i }) } : null).filter(Boolean);
+    const comments = v.comments.map((c, i) => c.sys ? { isSys: true, isUser: false, sysOk: c.sys === 'approved', sysBad: c.sys === 'changes', sysColor: c.sys === 'approved' ? 'var(--color-accent-700)' : RED, text: c.text, time: c.time } : {
+      isSys: false, isUser: true, av: av(c.who), name: P[c.who].name, role: P[c.who].role, time: c.time, text: c.text,
+      hasPin: !!c.pin, pinN: pinMap[i], pinBg: s.activePin === i ? 'var(--color-accent-700)' : '#c28d41',
+      bg: s.activePin === i ? 'color-mix(in srgb, var(--color-accent) 8%, transparent)' : 'transparent',
+      select: () => this.setState({ activePin: c.pin ? i : null }),
+    });
+    const stepper = a.steps.map((x, i) => {
+      const lineCol = st => st === 'Approved' ? 'var(--color-accent-500)' : 'var(--color-neutral-300)';
+      return { n: i + 1, role: x.role, status: x.status, who: P[x.who].name, color: STATUS[x.status].fg,
+        isApproved: x.status === 'Approved', isReview: x.status === 'In Review', isChanges: x.status === 'Changes Requested', isPending: x.status === 'Pending',
+        left: i === 0 ? 'transparent' : lineCol(a.steps[i - 1].status), right: i === a.steps.length - 1 ? 'transparent' : lineCol(x.status) };
+    });
+    const avw = {
+      name: a.name, campaign: camp(a.campaign).name, channel: a.channel, status: ai.status, chipBg: ast.bg, chipFg: ast.fg, chipDot: ast.dot, risk: ai.risk,
+      dueColor: ai.risk ? RED : MUTED,
+      dueLine: `Due ${fmt(a.deadline)}` + (ai.done ? ' · approved' : ai.d < 0 ? ` · ${-ai.d} days overdue` : ` · ${ai.d} days left`) + (ai.risk ? ' · at risk of missing launch' : '') + ` · launches with ${camp(a.campaign).name} on ${fmt(camp(a.campaign).launch)}`,
+      superseded: !isLatest, vLabel: v.label, latestLabel: a.versions[last].label, toLatest: () => this.setState({ vIdx: last, activePin: null }),
+      vMeta: `${v.label} · uploaded ${v.date} by ${P[v.author].name} · ${v.preview.size}`,
+      template: TEMPLATE_OF[a.steps.length] || 'Custom', canAct: isLatest && !ai.done, isDone: ai.done,
+      actLine: cur ? (cur.status === 'Changes Requested' ? `${cur.role} requested changes. Approve to override, or wait for a new version.` : `Waiting on ${cur.role} · ${P[cur.who].name}${cur.who === meCode ? ' (you)' : ''}`) : '',
+      commentCount: v.comments.filter(c => !c.sys).length, placeholder: `Leave feedback on ${v.label}…`,
+      openCampaign: () => this.openCampaign(a.campaign), openAudit: () => this.go('audit'),
+    };
+    const versionOpts = a.versions.map((x, i) => ({ label: x.label, date: x.date, fg: i === vIdx ? 'var(--color-accent-700)' : 'var(--color-text)', shadow: i === vIdx ? 'inset 0 0 0 1px var(--color-accent)' : 'none', go: () => this.setState({ vIdx: i, activePin: null }) }));
+
+    const wfs = s.workflows, wfI = wfs.findIndex(w => w.id === s.wfId), W = wfs[wfI];
+    const editW = fn => { const workflows = structuredClone(wfs); fn(workflows[wfI]); this.setState({ workflows, addOpen: false }); };
+    const wfList = wfs.map(w => ({ name: w.name, path: w.steps.map(x => x.role).join(' → ') || 'No steps', used: `Used by ${w.used} assets`, border: w.id === s.wfId ? 'var(--color-accent)' : 'var(--color-divider)', shadow: w.id === s.wfId ? 'var(--shadow-sm)' : 'none', go: () => this.setState({ wfId: w.id, addOpen: false }) }));
+    const wf = { name: W.name, desc: W.desc, trigger: W.trigger, stepCount: `${W.steps.length} step${W.steps.length === 1 ? '' : 's'}`,
+      steps: W.steps.map((x, i) => ({ n: i + 1, role: x.role, sla: x.sla, rule: x.rule, av: av(REVIEWER[x.role]), remove: () => editW(w => w.steps.splice(i, 1)) })) };
+    const addRoles = Object.keys(REVIEWER).filter(r => !W.steps.some(x => x.role === r)).map(r => ({ role: r, av: av(REVIEWER[r]), add: () => editW(w => w.steps.push({ role: r, sla: '24h', rule: 'Required' })) }));
+
+    const TYPE = { approved: ['#4f9f5a', '#4f9f5a', 'Approved'], changes: ['#c0473f', '#c0473f', 'Changes requested'], upload: ['#9b9797', 'transparent', 'New version'], route: ['var(--color-accent)', 'transparent', 'Routing'] };
+    const auditRows = a.audit.map((e, i) => ({ time: e.time, name: P[e.who].name, role: (a.steps.find(x => x.who === e.who) || {}).role || P[e.who].role, text: e.text, av: av(e.who), dot: TYPE[e.type][0], fill: TYPE[e.type][1], label: TYPE[e.type][2], line: i === a.audit.length - 1 ? 'transparent' : 'var(--color-divider)' }));
+    const au = { name: a.name, campaign: camp(a.campaign).name, path: a.steps.map(x => x.role).join(' → '), status: ai.status, chipBg: ast.bg, chipFg: ast.fg, chipDot: ast.dot, open: () => this.openAsset(a.id) };
+
+    const sc = s.screen;
+    const navItem = k => ({ go: () => k === 'asset' ? this.openAsset(s.assetId) : this.go(k), bg: (sc === k || (k === 'campaigns' && sc === 'campaign')) ? 'color-mix(in srgb, var(--color-accent) 10%, transparent)' : 'transparent', fg: (sc === k || (k === 'campaigns' && sc === 'campaign')) ? 'var(--color-accent-800)' : 'var(--color-text)' });
+    const crumbTrail = { dashboard: [['Dashboard', 'dashboard']], campaigns: [['Campaigns', 'campaigns']], campaign: [['Campaigns', 'campaigns'], [C.name, 'campaign']], asset: [['Campaigns', 'campaigns'], [camp(a.campaign).name, () => this.openCampaign(a.campaign)], [a.name, null]], workflows: [['Settings', null], ['Approval paths', 'workflows']], audit: [['Audit trail', 'audit'], [a.name, null]] }[sc];
+    const crumbs = crumbTrail.map(([label, t], i) => ({ label, sep: i > 0, color: i === crumbTrail.length - 1 ? 'var(--color-text)' : MUTED, go: typeof t === 'function' ? t : t ? () => this.go(t) : () => {} }));
+
+    return {
+      nav: { dashboard: navItem('dashboard'), campaigns: navItem('campaigns'), asset: navItem('asset'), workflows: navItem('workflows'), audit: navItem('audit') },
+      show: { dashboard: sc === 'dashboard', campaign: sc === 'campaign', table: sc === 'dashboard' || sc === 'campaign', campaigns: sc === 'campaigns', asset: sc === 'asset', workflows: sc === 'workflows', audit: sc === 'audit' },
+      me: { ...av(meCode), roleLabel: role + ' reviewer' },
+      greeting: mine.length ? `${mine.length} assets are waiting on ${role}. ${risk.length} assets across the workspace are at risk of missing launch.` : `Nothing is waiting on ${role}.`,
+      metrics: { awaiting: mine.length }, metricCards, filters, rows, rowsEmpty: rows.length === 0, tableTitle,
+      campaignCards, sideCampaigns, cd, crumbs,
+      search: s.search, onSearch: e => this.setState({ search: e.target.value, screen: 'dashboard' }),
+      av: avw, pv: v.preview, pins, comments, stepper, versionOpts,
+      approve: () => this.act('approve'), requestChanges: () => this.act('changes'),
+      draft: s.draft, onDraft: e => this.setState({ draft: e.target.value }),
+      onDraftKey: e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); this.post(); } }, post: this.post,
+      wfList, wf, addRoles, addOpen: s.addOpen, addEmpty: addRoles.length === 0, toggleAdd: () => this.setState({ addOpen: !s.addOpen }),
+      auditRows, au, assetId: a.id, assetOptions: A.map(x => ({ id: x.id, name: x.name })), onAuditAsset: e => this.setState({ assetId: e.target.value, vIdx: 99 }),
+      hasToast: !!s.toast, toast: s.toast, toastDot: s.toastDot,
+    };
+  }
+}
+</script>
+</body>
+</html>

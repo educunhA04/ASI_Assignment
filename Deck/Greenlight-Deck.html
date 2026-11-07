@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greenlight · Product Specification</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B0B0B; --paper:#FFFFFF; --accent:#FF3B30; --accent-dk:#D92B20;
+    --muted:#6E6E6E; --faint:#F3F2F0; --faint2:#E7E5E1; --line:#0B0B0B;
+    --sans:'Archivo',Helvetica,Arial,sans-serif;
+    --mono:'Space Mono',ui-monospace,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#2b2b2b;font-family:var(--sans);color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact;-webkit-font-smoothing:antialiased}
+
+  .hint{max-width:1280px;margin:20px auto 0;color:#cfcdc8;font-size:12px;line-height:1.6;font-family:var(--mono)}
+  .hint b{color:#fff}
+
+  .deck{display:flex;flex-direction:column;align-items:center;gap:26px;padding:22px 0 60px}
+  .slide{position:relative;width:1280px;height:720px;background:var(--paper);overflow:hidden;display:flex;flex-direction:column}
+  .pad{padding:52px 64px 70px;flex:1;min-height:0;display:flex;flex-direction:column}
+
+  /* top bar */
+  .top{display:flex;align-items:center;justify-content:space-between;border-bottom:2.5px solid var(--ink);padding-bottom:13px}
+  .wm{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15px;letter-spacing:.02em}
+  .wm .sq{width:11px;height:11px;background:var(--accent);display:block}
+  .pageno{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;text-transform:uppercase}
+  .pageno b{color:var(--accent)}
+
+  /* bottom bar */
+  .bot{position:absolute;left:64px;right:64px;bottom:26px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--ink);padding-top:11px;font-family:var(--mono);font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
+
+  /* headers */
+  .kicker{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  .kicker::before{content:"";width:9px;height:9px;background:var(--accent);display:block}
+  h1.disp{font-weight:900;font-size:92px;line-height:.9;letter-spacing:-.03em;text-transform:uppercase;margin:20px 0 0}
+  h2.disp{font-weight:800;font-size:52px;line-height:.94;letter-spacing:-.025em;text-transform:uppercase;margin:16px 0 0}
+  h2.disp.sm{font-size:42px}
+  .rd{color:var(--accent)}
+  .ul{box-shadow:inset 0 -12px 0 rgba(255,59,48,.22)}
+  p.lead{font-size:19px;line-height:1.5;color:var(--ink);max-width:980px;font-weight:500}
+  .muted{color:var(--muted)}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+  /* bordered box system (flat, sharp) */
+  .box{border:1.5px solid var(--ink);padding:24px;background:var(--paper)}
+  .box.red-top{border-top:5px solid var(--accent)}
+  .box.fill{background:var(--faint)}
+  /* grid cells sharing borders */
+  .cells{display:grid;border:1.5px solid var(--ink)}
+  .cells > *{padding:22px 24px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+  .cells.c3{grid-template-columns:repeat(3,1fr)}
+  .cells.c2{grid-template-columns:1fr 1fr}
+  .cell h3{margin:0 0 9px;font-size:19px;font-weight:700;letter-spacing:-.01em;text-transform:uppercase}
+  .cell p{margin:0;font-size:14.5px;line-height:1.5;color:var(--ink)}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  .eyebrow.k{color:var(--ink)}
+  .idx{font-weight:900;font-size:30px;letter-spacing:-.02em;line-height:1}
+
+  ul.clean{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:13px}
+  ul.clean li{display:flex;gap:13px;font-size:16px;line-height:1.42;color:var(--ink)}
+  ul.clean li .mk{flex:none;width:20px;height:20px;display:grid;place-items:center;font-size:12px;font-weight:800;margin-top:1px}
+  .mk.x{background:var(--accent);color:#fff}
+  .mk.bang{background:var(--ink);color:#fff}
+  .mk.ok{background:var(--ink);color:#fff}
+  .mk.off{background:var(--faint2);color:var(--muted)}
+  svg{display:block}
+
+  .tag{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;font-weight:700;padding:5px 10px;text-transform:uppercase;letter-spacing:.04em;border:1.5px solid var(--ink)}
+  .tag.red{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .tag.k{background:var(--ink);color:#fff}
+
+  /* ===== TITLE / CLOSE ===== */
+  .title .pad{justify-content:flex-start}
+  .title h1{margin-top:8px}
+  .hero{font-weight:900;font-size:118px;line-height:.86;letter-spacing:-.04em;text-transform:uppercase;margin:0}
+  .redblock{display:inline-block;background:var(--accent);color:#fff;padding:0 12px}
+  .tl{font-size:21px;color:var(--ink);margin-top:30px;max-width:720px;line-height:1.4;font-weight:500}
+  .metarow{display:grid;grid-template-columns:repeat(3,auto);gap:0;border-top:1.5px solid var(--ink);margin-top:40px}
+  .metarow > div{padding:16px 28px 0 0;font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+  .metarow b{display:block;color:var(--ink);font-family:var(--sans);font-size:15px;font-weight:700;text-transform:none;letter-spacing:0;margin-top:3px}
+
+  /* ===== metrics ===== */
+  .mrow{display:grid;grid-template-columns:repeat(4,1fr);border:1.5px solid var(--ink)}
+  .metric{padding:18px 20px;border-right:1.5px solid var(--ink);display:flex;flex-direction:column;gap:8px}
+  .metric:last-child{border-right:0}
+  .metric .l{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .metric .l .d{width:8px;height:8px}
+  .metric .v{font-weight:900;font-size:50px;line-height:.85;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .metric .s{font-size:12px;color:var(--muted)}
+
+  /* ===== value table ===== */
+  table.val{width:100%;border-collapse:collapse;font-size:15px}
+  table.val th{text-align:left;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);font-weight:700;padding:10px 16px;border-bottom:2.5px solid var(--ink)}
+  table.val td{padding:14px 16px;border-bottom:1.5px solid var(--ink);vertical-align:top;line-height:1.35}
+  table.val td:not(:last-child){border-right:1.5px solid var(--ink)}
+  table.val .before{color:var(--muted)}
+  table.val .after{font-weight:800}
+  table.val .delta{display:inline-block;margin-left:7px;font-family:var(--mono);font-size:11px;font-weight:700;color:#fff;background:var(--accent);padding:1px 6px}
+  table.val .why{color:var(--ink);font-size:13.5px}
+
+  /* ===== mock chrome ===== */
+  .mock{border:1.5px solid var(--ink);overflow:hidden;background:var(--paper);display:flex;height:100%}
+  .m-side{width:160px;flex:none;border-right:1.5px solid var(--ink);padding:16px 10px;display:flex;flex-direction:column;gap:3px}
+  .m-brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;padding:2px 7px 13px}
+  .m-brand .sq{width:10px;height:10px;background:var(--accent)}
+  .m-nav{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--ink);padding:7px 9px;font-weight:500}
+  .m-nav.on{background:var(--ink);color:#fff;font-weight:700}
+  .m-nav .ic{width:12px;height:12px;border:1.5px solid currentColor}
+  .m-main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .m-top{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1.5px solid var(--ink);font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase}
+  .m-search{flex:1;height:26px;border:1.5px solid var(--ink)}
+  .m-av{width:28px;height:28px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:10px;font-weight:700}
+  .m-body{padding:20px 22px;flex:1;min-height:0;overflow:hidden}
+  .m-h{font-weight:900;font-size:30px;margin:0 0 2px;text-transform:uppercase;letter-spacing:-.02em}
+  .m-k{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700}
+
+  .r{display:grid;grid-template-columns:2.4fr 1.3fr 1fr .95fr;gap:10px;align-items:center;padding:11px 8px;font-size:12.5px;border-top:1.5px solid var(--ink)}
+  .r.head{color:var(--ink);font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;border-top:0}
+  .thumb{width:30px;height:30px;flex:none;border:1.5px solid var(--ink)}
+  .r .nm{display:flex;align-items:center;gap:10px;min-width:0}
+  .r .nm b{font-weight:700;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .r .nm small{color:var(--muted);font-size:11px}
+  .bars{display:flex;gap:3px}
+  .bars i{width:17px;height:6px;display:block}
+  .chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;font-weight:700;padding:3px 8px;text-transform:uppercase;border:1.5px solid var(--ink)}
+  .chip.red{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .chip.k{background:var(--ink);color:#fff}
+
+  /* creative */
+  .creative{border:1.5px solid var(--ink);overflow:hidden;width:100%}
+  .creative .bar{display:flex;align-items:center;gap:7px;padding:7px 10px;border-bottom:1.5px solid var(--ink);font-family:var(--mono);font-size:10px;color:var(--ink);text-transform:uppercase}
+  .creative .art{aspect-ratio:1/1;background:var(--ink);color:#fff;padding:26px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+  .creative .brandline{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;letter-spacing:.18em}
+  .creative .hl{font-weight:900;font-size:46px;line-height:.86;text-transform:uppercase;letter-spacing:-.02em}
+  .creative .hl b{color:var(--accent)}
+  .creative .sub{font-size:12px;opacity:.9;margin-top:7px}
+  .creative .cta{align-self:flex-start;font-family:var(--mono);font-size:11px;font-weight:700;background:var(--accent);color:#fff;padding:7px 12px;margin-top:5px;text-transform:uppercase}
+  .pin{position:absolute;width:22px;height:22px;background:var(--accent);color:#fff;display:grid;place-items:center;font-family:var(--mono);font-size:11px;font-weight:700;border:2px solid #fff}
+  .panel{display:flex;flex-direction:column;gap:15px}
+  .vpills{display:flex;border:1.5px solid var(--ink)}
+  .vpills span{flex:1;text-align:center;padding:7px 0;font-family:var(--mono);font-size:12px;border-right:1.5px solid var(--ink);color:var(--muted)}
+  .vpills span:last-child{border-right:0}
+  .vpills span.on{background:var(--ink);color:#fff;font-weight:700}
+  .stepper{display:flex;align-items:flex-start}
+  .step{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+  .step .node{width:32px;height:32px;display:grid;place-items:center;font-size:13px;font-weight:800;z-index:1;font-family:var(--mono)}
+  .step .ln{position:absolute;top:16px;height:2.5px;background:var(--ink)}
+  .step .rl{font-weight:700;font-size:13.5px;text-transform:uppercase}
+  .step .st{font-family:var(--mono);font-size:9.5px;text-align:center;line-height:1.3;text-transform:uppercase;letter-spacing:.03em}
+  .node.ok{background:var(--ink);color:#fff}
+  .node.rev{border:2px solid var(--accent);color:var(--accent)}
+  .node.pend{border:2px dashed var(--muted);color:var(--muted)}
+  .cmt{display:flex;gap:10px;padding:12px;border:1.5px solid var(--ink)}
+  .cmt .ca{width:28px;height:28px;flex:none;display:grid;place-items:center;font-family:var(--mono);font-size:10px;font-weight:700;background:var(--ink);color:#fff}
+  .cmt .cb b{font-size:12.5px;font-weight:700}.cmt .cb .meta{font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase}
+  .cmt .cb p{margin:4px 0 0;font-size:12.5px;line-height:1.45}
+  .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:12px;font-size:14px;font-weight:700;text-transform:uppercase;border:1.5px solid var(--ink);font-family:var(--sans)}
+  .btn.primary{background:var(--ink);color:#fff}
+  .btn.ghost{color:var(--accent);border-color:var(--accent)}
+
+  /* workflow */
+  .wf{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .wstep{width:120px;border:1.5px solid var(--ink);border-top:4px solid var(--ink);padding:12px;display:flex;flex-direction:column;gap:7px;background:var(--paper)}
+  .wstep .sn{font-family:var(--mono);font-size:9.5px;color:var(--muted);text-transform:uppercase}
+  .wstep .sr{font-weight:800;font-size:19px;text-transform:uppercase;letter-spacing:-.01em}
+  .wstep .meta{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;color:var(--ink);border-top:1.5px solid var(--ink);padding-top:6px;text-transform:uppercase}
+  .arrow{font-weight:800;color:var(--accent)}
+  .endcap{display:flex;flex-direction:column;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;color:var(--muted);padding:0 4px;text-transform:uppercase}
+  .endcap .cdot{width:11px;height:11px}
+  .tmpl{display:flex;flex-direction:column;gap:-1.5px}
+  .tmpl .t{border:1.5px solid var(--ink);padding:11px 13px;margin-top:-1.5px;background:var(--paper)}
+  .tmpl .t:first-child{margin-top:0}
+  .tmpl .t.on{background:var(--ink);color:#fff}
+  .tmpl .t b{font-size:14px;font-weight:700}
+  .tmpl .t small{display:block;font-family:var(--mono);font-size:10.5px;margin-top:3px;text-transform:uppercase;opacity:.8}
+
+  /* timeline */
+  .tl{display:flex;flex-direction:column}
+  .tl .ev{display:grid;grid-template-columns:82px 18px 1fr;gap:11px}
+  .tl .t{font-family:var(--mono);font-size:10.5px;color:var(--muted);text-align:right;padding-top:1px}
+  .tl .mid{display:flex;flex-direction:column;align-items:center}
+  .tl .mid .n{width:13px;height:13px;margin-top:2px;flex:none}
+  .tl .mid .l{flex:1;width:1.5px;background:var(--ink)}
+  .tl .c{padding-bottom:15px;font-size:12.5px}
+  .tl .c b{font-weight:700}
+  .tl .c .lab{font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.03em}
+
+  /* stories */
+  .stories{display:flex;flex-direction:column;gap:-1.5px}
+  .story{display:grid;grid-template-columns:92px 1fr;gap:0;border:1.5px solid var(--ink);margin-top:-1.5px;background:var(--paper)}
+  .story:first-child{margin-top:0}
+  .pri{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-right:1.5px solid var(--ink);padding:10px}
+  .pri b{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.03em}
+  .pri span{font-family:var(--mono);font-size:10px;opacity:.8}
+  .pri.must{background:var(--ink);color:#fff}
+  .pri.should{background:var(--accent);color:#fff}
+  .pri.could{background:var(--paper);color:var(--ink)}
+  .story .bd{padding:14px 18px}
+  .story .su{font-size:15px;line-height:1.38}
+  .story .su b{font-weight:700}
+  .story .ac{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:7px;line-height:1.45;text-transform:uppercase;letter-spacing:.01em}
+  .story .ac b{color:var(--ink);font-weight:700}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:0;flex:1;min-height:0}
+  .scope h3{display:flex;align-items:center;gap:11px;font-size:19px;margin:0 0 16px;font-weight:800;text-transform:uppercase;letter-spacing:-.01em}
+
+  @media print{
+    html,body{background:#fff}
+    .hint{display:none}
+    .deck{gap:0;padding:0}
+    .slide{page-break-after:always;break-after:page}
+    @page{size:1280px 720px;margin:0}
+  }
+</style>
+</head>
+<body>
+
+<div class="hint">
+  To export the PDF: open in Chrome &gt; Print (Cmd P) &gt; Save as PDF &gt; Paper 1280x720 Landscape &gt; Margins None &gt; Background graphics ON &gt; Scale 100%. One slide per page.
+</div>
+
+<div class="deck">
+
+<!-- 1 · TITLE -->
+<section class="slide title">
+  <div class="pad">
+    <div class="top"><span class="wm"><span class="sq"></span>GREENLIGHT</span><span class="pageno">ISA / ASSIGNMENT <b>01</b></span></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+      <span class="kicker" style="margin-bottom:22px">Product Specification Report</span>
+      <h1 class="hero">The approval<br>hub for retail<br><span class="redblock">marketing.</span></h1>
+      <div class="tl">Every campaign asset gets one living version and a clear path to “cleared to ship.”</div>
+    </div>
+    <div class="metarow">
+      <div>Author<b>Eduardo Cunha · up202207126</b></div>
+      <div>Programme<b>MESG · Information Systems Architecture</b></div>    </div>
+  </div>
+</section>
+
+<!-- 2 · PROBLEM -->
+<section class="slide">
+  <div class="pad">
+    <div class="top"><span class="wm"><span class="sq"></span>GREENLIGHT</span><span class="pageno">PROBLEM / <b>02</b></span></div>
+    <span class="kicker" style="margin-top:34px">The problem</span>
+    <h2 class="disp">Marketing content<br>ships through <span class="rd">chaos</span></h2>
+    <p class="lead" style="margin-top:20px">An in-house retail team produces a constant stream of social posts, emails, ads, web banners and in-store signage. Almost every piece must clear <b>Brand</b>, <b>Legal</b> and an <b>Executive</b> before it goes live. Today that happens over email, chat and spreadsheets.</p>
+    <div class="grid2" style="margin-top:30px;flex:1;min-height:0">
+      <div class="box" style="border-right-width:0">
+        <span class="eyebrow">What goes wrong</span>
+        <ul class="clean" style="gap:12px;margin-top:16px">
+          <li><span class="mk x">✕</span><span><b>Version confusion:</b> an exec approves an old draft; the wrong file ships.</span></li>
+          <li><span class="mk x">✕</span><span><b>Lost feedback:</b> Legal’s note is buried in a reply-all thread.</span></li>
+          <li><span class="mk x">✕</span><span><b>Silent bottlenecks:</b> a reviewer sits on an asset for days; nobody notices until launch day.</span></li>
+          <li><span class="mk x">✕</span><span><b>No accountability:</b> no record of who approved what, when.</span></li>
+        </ul>
+      </div>
+      <div class="box fill">
+        <span class="eyebrow k">Why it hurts in retail</span>
+        <ul class="clean" style="gap:12px;margin-top:16px">
+          <li><span class="mk bang">!</span><span><b>Peak seasons are unforgiving.</b> A Black Friday asset stuck in review is a lost selling day, not just an annoyance.</span></li>
+          <li><span class="mk bang">!</span><span><b>Price claims carry legal risk.</b> “Up to 50% off” must be true and disclosed; an unchecked claim is a compliance exposure.</span></li>
+          <li><span class="mk bang">!</span><span><b>Volume compounds the mess.</b> Dozens of assets, many channels, every week.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="bot"><span>Greenlight · Product Specification</span><span>Problem</span></div>
+</section>
+
+<!-- 3 · WHO IT'S FOR -->
+<section class="slide">
+  <div class="pad">
+    <div class="top"><span class="wm"><span class="sq"></span>GREENLIGHT</span><span class="pageno">USERS / <b>03</b></span></div>
+    <span class="kicker" style="margin-top:34px">Who it’s for</span>
+    <h2 class="disp">Built around the<br>marketing lead</h2>
+    <p class="lead" style="margin-top:18px">The primary user is the <b>in-house marketing lead</b>: the conductor who owns the calendar and is accountable for every launch, yet does not personally approve each asset.</p>
+    <div class="cells c3" style="margin-top:28px">
+      <div class="cell" style="border-top:5px solid var(--accent)">
+        <span class="tag red">Primary</span>
+        <h3 style="margin-top:16px">Marketing lead</h3>
+        <p style="font-family:var(--mono);font-size:11px;text-transform:uppercase;color:var(--accent);margin:-4px 0 10px">“the conductor”</p>
+        <p>Needs portfolio visibility: what’s blocked, at risk, shipping this week. Lives in the dashboard; unblocks, never rubber-stamps.</p>
+      </div>
+      <div class="cell">
+        <span class="tag">Secondary</span>
+        <h3 style="margin-top:16px">Reviewers</h3>
+        <p style="font-family:var(--mono);font-size:11px;text-transform:uppercase;color:var(--muted);margin:-4px 0 10px">Brand · Legal · Exec</p>
+        <p>Need a single queue of what’s awaiting their decision, the context to decide, and a fast Approve / Request changes.</p>
+      </div>
+      <div class="cell" style="border-right:0">
+        <span class="tag">Secondary</span>
+        <h3 style="margin-top:16px">Creators &amp; studios</h3>
+        <p style="font-family:var(--mono);font-size:11px;text-transform:uppercase;color:var(--muted);margin:-4px 0 10px">internal &amp; external</p>
+        <p>Submit work, see exactly what changes are requested, upload new versions, without seeing the whole workspace.</p>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:22px;font-family:var(--mono);font-size:12px;text-transform:uppercase">Example org — <b style="color:var(--ink)">Northwind Goods</b>, a mid-sized omni-channel retailer running ~40 live assets at a time.</p>
+  </div>
+  <div class="bot"><span>Greenlight · Product Specification</span><span>Users &amp; persona</span></div>
+</section>
+
+<!-- 4 · VALUE PROPOSITION -->
+<section class="slide">
+  <div class="pad">
+    <div class="top"><span class="wm"><span class="sq"></span>GREENLIGHT</span><span class="pageno">VALUE / <b>04</b></span></div>
+    <span class="kicker" style="margin-top:34px">Value proposition</span>
+    <h2 class="disp">One version. One path.<br>Nothing ships <span class="rd">unapproved.</span></h2>
+    <p class="lead" style="margin-top:20px">Greenlight replaces the email-and-spreadsheet scramble with a single place where every asset has a <b>living version</b>, a <b>visible approval path</b>, <b>feedback pinned to the creative</b>, and a <b>deadline-aware view</b>, so content ships on time, on brand, and on record.</p>
+    <div class="cells c3" style="margin-top:28px">
+      <div class="cell"><span class="idx rd">01</span><h3 style="margin-top:12px">On time</h3><p>A deadline-aware queue surfaces what’s about to miss its launch window, before it does.</p></div>
+      <div class="cell"><span class="idx rd">02</span><h3 style="margin-top:12px">On brand &amp; compliant</h3><p>Every asset follows the right review path; price claims always route through Legal.</p></div>
+      <div class="cell" style="border-right:0"><span class="idx rd">03</span><h3 style="margin-top:12px">On record</h3><p>An immutable audit trail shows who approved which version, and when.</p></div>
+    </div>
+    <p style="margin-top:22px;font-size:16px;font-weight:600"><span class="redblock" style="font-family:var(--mono);font-size:12px;padding:3px 8px">NOT ANOTHER MONDAY OR JIRA</span> &nbsp;Greenlight is campaign-native and review-first: it understands campaigns → channels → assets → versions, not generic tasks on a board.</p>
+  </div>
+  <div class="bot"><span>Greenlight · Product Specification</span><span>Value proposition</span></div>
+</section>
+
+<!-- 5 · HOW IT WORKS -->
+<section class="slide">
+  <div class="pad">
+    <div class="top"><span class="wm"><span class="sq"></span>GREENLIGHT</span><span class="pageno">FLOW / <b>05</b></span></div>
+    <span class="kicker" style="margin-top:34px">How it works</span>
+    <h2 class="disp">The approval loop<br>Greenlight owns</h2>
+    <div style="display:flex;align-items:center;justify-content:center;gap:9px;margin:40px 0 14px;flex-wrap:wrap">
+      <div class="endcap"><span class="cdot" style="border:1.5px solid var(--ink)"></span>Submit</div>
+      <span class="arrow">→</span>
+      <div class="wstep" style="border-top-color:var(--accent)"><span class="sn">Auto-route</span><span class="sr">Pick path</span><span class="meta"><span>price→legal</span></span></div>
+      <span class="arrow">→</span>
+      <div class="wstep"><span class="sn">Step 1</span><span class="sr">Brand</span><span class="meta"><span>on brand?</span></span></div>
+      <span class="arrow">→</span>
+      <div class="wstep"><span class="sn">Step 2</span><span class="sr">Legal</span><span class="meta"><span>claims ok?</span></span></div>
+      <span class="arrow">→</span>
+      <div class="wstep"><span class="sn">Step 3</span><span class="sr">Exec</span><span class="meta"><span>sign-off</span></span></div>
+      <span class="arrow">→</span>
+      <div class="endcap"><span class="cdot" style="background:var(--accent)"></span>Ship</div>
+    </div>
+    <p class="muted" style="text-align:center;font-size:14px;margin:0 auto;max-width:880px;line-height:1.5">Any reviewer can <b style="color:var(--accent)">Request changes</b>, returning the asset to the creator; a new version re-enters the path. Everything is timed against the launch date and logged.</p>
+    <div class="cells c3" style="margin-top:32px">
+      <div class="cell"><span class="m-k">Submit &amp; route</span><p style="margin-top:10px">The creator submits an asset under a campaign and channel; Greenlight auto-selects the approval template, so a price claim routes through Legal.</p></div>
+      <div class="cell"><span class="m-k">Review in place</span><p style="margin-top:10px">Reviewers comment pinned to the exact spot on the creative and Approve or Request changes. Only the latest version is actionable.</p></div>
+      <div class="cell" style="border-right:0"><span class="m-k">See &amp; ship</span><p style="margin-top:10px">The lead watches blockers and at-risk launches; a fully-approved asset is “cleared to ship,” with a complete audit trail.</p></div>
+    </div>
+  </div>
+  <div class="bot"><span>Greenlight · Product Specification</span><span>How it works</span></div>
+</section>
+
+<!-- 6 · BUSINESS VALUE -->
+<section class="slide">
+  <div class="pad">
+    <div class="top"><span class="wm"><span class="sq"></span>GREENLIGHT</span><span class="pageno">VALUE / <b>06</b></span></div>
+    <span class="kicker" style="margin-top:34px">Business &amp; organisational value</span>
+    <h2 class="disp sm">From chaos to a measurable process</h2>
+    <p class="muted" style="font-family:var(--mono);font-size:11px;text-transform:uppercase;margin:12px 0 18px">Illustrative targets · mid-sized retailer · ~40 live assets</p>
+    <table class="val">
+      <thead><tr><th style="width:27%">Outcome</th><th style="width:16%">Today</th><th style="width:22%">With Greenlight</th><th>Why it matters</th></tr></thead>
+      <tbody>
+        <tr><td><b>Approval cycle time</b></td><td class="before">~4.2 days / asset</td><td class="after">~1.8 days <span class="delta">−57%</span></td><td class="why">Faster campaigns; more content shipped per season with the same team.</td></tr>
+        <tr><td><b>On-time launch rate</b></td><td class="before">~71%</td><td class="after">~94% <span class="delta">+23pp</span></td><td class="why">Protected launch windows, critical at peak, where a slipped day is lost revenue.</td></tr>
+        <tr><td><b>Lead’s time chasing status</b></td><td class="before">~6 h / week</td><td class="after">~1 h / week <span class="delta">−5h</span></td><td class="why">The conductor spends time on strategy, not status pings.</td></tr>
+        <tr><td><b>Unapproved / non-compliant live</b></td><td class="before">a few / quarter</td><td class="after">near zero, auditable</td><td class="why">Risk reduction: every price claim reviewed, every sign-off on record.</td></tr>
+        <tr><td style="border-bottom:0"><b>Rework from wrong versions</b></td><td class="before" style="border-bottom:0">recurring</td><td class="after" style="border-bottom:0">eliminated</td><td class="why" style="border-bottom:0">A single living version removes duplicated effort and re-dos.</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:18px;font-size:15px;font-weight:600"><span class="rd">Efficiency gained</span> (shorter cycles, less chasing) plus <span class="rd">risk reduced</span> (compliant, auditable sign-off): the two things a retail marketing org cares about most.</p>
+  </div>
+  <div class="bot"><span>Greenlight · Product Specification</span><span>Organisational value</span></div>
+</section>
+
+<!-- 7 · MOCKUP: DASHBOARD -->
+<section class="slide">
+  <div class="pad">
+    <div class="top"><span class="wm"><span class="sq"></span>GREENLIGHT</span><span class="pageno">PROTOTYPE 1/3 / <b>07</b></span></div>
+    <div style="margin-top:22px"><span class="kicker">Prototype · live build</span><h2 class="disp sm" style="margin-top:10px;font-size:32px">Dashboard · “What needs me”</h2></div>
+    <div style="flex:1;min-height:0;margin-top:16px;border:1.5px solid var(--ink);overflow:hidden;background:#fff">
+      <img src="shot_dashboard.png" alt="Greenlight dashboard" style="width:100%;height:100%;object-fit:cover;object-position:top;display:block">
+    </div>
+    <p class="muted" style="font-family:var(--mono);font-size:11px;text-transform:uppercase;margin-top:12px"><b style="color:var(--ink)">For the lead</b>, the cards that matter are <b style="color:var(--accent)">At risk</b> and <b style="color:var(--accent)">Blocked</b>: unblock, not approve.</p>
+  </div>
+  <div class="bot"><span>Greenlight · Product Specification</span><span>Prototype · Dashboard</span></div>
+</section>
+
+<!-- 8 · MOCKUP: ASSET REVIEW -->
+<section class="slide">
+  <div class="pad">
+    <div class="top"><span class="wm"><span class="sq"></span>GREENLIGHT</span><span class="pageno">PROTOTYPE 2/3 / <b>08</b></span></div>
+    <div style="margin-top:22px"><span class="kicker">Prototype · live build</span><h2 class="disp sm" style="margin-top:10px;font-size:32px">Asset review · the heart of the product</h2></div>
+    <div style="flex:1;min-height:0;margin-top:16px;border:1.5px solid var(--ink);overflow:hidden;background:#fff">
+      <img src="shot_asset.png" alt="Greenlight asset review" style="width:100%;height:100%;object-fit:cover;object-position:top;display:block">
+    </div>
+    <p class="muted" style="font-family:var(--mono);font-size:11px;text-transform:uppercase;margin-top:12px">Pinned feedback · version selector · live approval stepper · one-click decisions written to the audit trail.</p>
+  </div>
+  <div class="bot"><span>Greenlight · Product Specification</span><span>Prototype · Asset review</span></div>
+</section>
+
+<!-- 9 · MOCKUP: WORKFLOWS + AUDIT -->
+<section class="slide">
+  <div class="pad">
+    <div class="top"><span class="wm"><span class="sq"></span>GREENLIGHT</span><span class="pageno">PROTOTYPE 3/3 / <b>09</b></span></div>
+    <div style="margin-top:22px"><span class="kicker">Prototype · live build</span><h2 class="disp sm" style="margin-top:10px;font-size:32px">Customisable paths &amp; audit trail</h2></div>
+    <div class="two" style="margin-top:16px;gap:18px">
+      <div style="display:flex;flex-direction:column;min-height:0">
+        <span class="eyebrow" style="margin-bottom:9px">Approval paths · customisable engine</span>
+        <div style="flex:1;border:1.5px solid var(--ink);overflow:hidden;background:#fff"><img src="shot_workflows.png" alt="Greenlight approval paths" style="width:100%;height:100%;object-fit:cover;object-position:left top;display:block"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;min-height:0">
+        <span class="eyebrow k" style="margin-bottom:9px">Audit trail · accountability by default</span>
+        <div style="flex:1;border:1.5px solid var(--ink);overflow:hidden;background:#fff"><img src="shot_audit.png" alt="Greenlight audit trail" style="width:100%;height:100%;object-fit:cover;object-position:left top;display:block"></div>
+      </div>
+    </div>
+  </div>
+  <div class="bot"><span>Greenlight · Product Specification</span><span>Prototype · Paths &amp; audit</span></div>
+</section>
+
+<!-- 10 · USER STORIES · MUST -->
+<section class="slide">
+  <div class="pad">
+    <div class="top"><span class="wm"><span class="sq"></span>GREENLIGHT</span><span class="pageno">STORIES / <b>10</b></span></div>
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:30px">
+      <div><span class="kicker">User stories · MoSCoW</span><h2 class="disp sm" style="margin-top:12px">Must have · the v1 core</h2></div>
+      <span class="tag k">10 stories total</span>
+    </div>
+    <div class="stories" style="margin-top:20px">
+      <div class="story">
+        <div class="pri must"><b>MUST</b><span>US-1</span></div>
+        <div class="bd"><div class="su">As a <b>creator</b>, I can submit an asset under a campaign and channel so it enters the correct approval path automatically.</div>
+        <div class="ac"><b>Accept:</b> on submit, a template is assigned from channel + price-claim detection; the asset appears in the first reviewer’s queue with a launch date.</div></div>
+      </div>
+      <div class="story">
+        <div class="pri must"><b>MUST</b><span>US-2</span></div>
+        <div class="bd"><div class="su">As a <b>reviewer</b>, I can see every asset awaiting my decision in one queue, ordered by deadline risk.</div>
+        <div class="ac"><b>Accept:</b> “Awaiting my review” lists only assets where I am the active step; at-risk items are flagged red.</div></div>
+      </div>
+      <div class="story">
+        <div class="pri must"><b>MUST</b><span>US-3</span></div>
+        <div class="bd"><div class="su">As a <b>reviewer</b>, I can Approve or Request changes, with feedback pinned to a spot on the creative.</div>
+        <div class="ac"><b>Accept:</b> Approve advances the stepper to the next step (or “cleared to ship”); Request changes returns to the creator and requires a comment.</div></div>
+      </div>
+      <div class="story">
+        <div class="pri must"><b>MUST</b><span>US-4</span></div>
+        <div class="bd"><div class="su">As <b>any user</b>, I always know which version is current and can view history.</div>
+        <div class="ac"><b>Accept:</b> only the latest version is actionable; opening an older version shows a “superseded” banner; each version keeps its own comments.</div></div>
+      </div>
+      <div class="story">
+        <div class="pri must"><b>MUST</b><span>US-5</span></div>
+        <div class="bd"><div class="su">As the <b>marketing lead</b>, I can see what is blocked and at risk across all campaigns on one dashboard.</div>
+        <div class="ac"><b>Accept:</b> metric cards for Awaiting / At risk / Approved today / Blocked, each filtering a deadline-sorted list.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="bot"><span>Greenlight · Product Specification</span><span>User stories · Must</span></div>
+</section>
+
+<!-- 11 · USER STORIES · SHOULD/COULD -->
+<section class="slide">
+  <div class="pad">
+    <div class="top"><span class="wm"><span class="sq"></span>GREENLIGHT</span><span class="pageno">STORIES / <b>11</b></span></div>
+    <span class="kicker" style="margin-top:30px">User stories · MoSCoW</span>
+    <h2 class="disp sm" style="margin-top:12px">Should &amp; could · after the core</h2>
+    <div class="stories" style="margin-top:20px">
+      <div class="story">
+        <div class="pri must"><b>MUST</b><span>US-6</span></div>
+        <div class="bd"><div class="su">As a <b>compliance officer</b>, every approval action is captured in an immutable audit trail.</div>
+        <div class="ac"><b>Accept:</b> each event records actor, role, action, version and timestamp; entries cannot be edited or deleted.</div></div>
+      </div>
+      <div class="story">
+        <div class="pri should"><b>SHOULD</b><span>US-7</span></div>
+        <div class="bd"><div class="su">As an <b>admin</b>, I can create and edit approval templates with per-step reviewers, SLA and routing rules.</div>
+        <div class="ac"><b>Accept:</b> steps can be added/removed; an asset is flagged at risk when remaining SLA exceeds time to launch.</div></div>
+      </div>
+      <div class="story">
+        <div class="pri should"><b>SHOULD</b><span>US-8</span></div>
+        <div class="bd"><div class="su">As <b>any user</b>, I get notified when an asset needs me or an SLA is about to breach.</div>
+        <div class="ac"><b>Accept:</b> in-app + email notification on assignment and on SLA-breach risk; a notification centre lists them.</div></div>
+      </div>
+      <div class="story">
+        <div class="pri should"><b>SHOULD</b><span>US-9</span></div>
+        <div class="bd"><div class="su">As an <b>external studio</b>, I can submit work and respond to change requests without seeing the whole workspace.</div>
+        <div class="ac"><b>Accept:</b> external users see only their assets; an internal producer step gates agency submissions.</div></div>
+      </div>
+      <div class="story">
+        <div class="pri could"><b>COULD</b><span>US-10</span></div>
+        <div class="bd"><div class="su">As the <b>lead</b>, I can view launches on a calendar / timeline.</div>
+        <div class="ac"><b>Accept:</b> assets plotted by launch date, colour-coded by status and risk.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="bot"><span>Greenlight · Product Specification</span><span>User stories · Should / Could</span></div>
+</section>
+
+<!-- 12 · SCOPE -->
+<section class="slide">
+  <div class="pad">
+    <div class="top"><span class="wm"><span class="sq"></span>GREENLIGHT</span><span class="pageno">SCOPE / <b>12</b></span></div>
+    <span class="kicker" style="margin-top:34px">Scope</span>
+    <h2 class="disp">What v1 will,<br>and will not, do</h2>
+    <div class="two" style="margin-top:26px">
+      <div class="scope box red-top" style="border-right-width:0">
+        <h3><span class="mk ok" style="width:24px;height:24px">✓</span> In scope · v1</h3>
+        <ul class="clean">
+          <li><span class="mk ok">✓</span><span>Submit &amp; auto-route assets by campaign, channel and price-claim</span></li>
+          <li><span class="mk ok">✓</span><span>Multi-step approval paths with pinned feedback &amp; versioning</span></li>
+          <li><span class="mk ok">✓</span><span>Approve / Request changes with routing and status</span></li>
+          <li><span class="mk ok">✓</span><span>Lead dashboard: at-risk, blocked, awaiting, approved</span></li>
+          <li><span class="mk ok">✓</span><span>Customisable approval templates with SLA</span></li>
+          <li><span class="mk ok">✓</span><span>Immutable audit trail per asset</span></li>
+        </ul>
+      </div>
+      <div class="scope box fill">
+        <h3><span class="mk off" style="width:24px;height:24px">✕</span> Out of scope · v1</h3>
+        <ul class="clean">
+          <li><span class="mk off">✕</span><span>In-app creative editing (stays in Figma / Adobe)</span></li>
+          <li><span class="mk off">✕</span><span>Publishing / scheduling to channels (hands off an approved, exported file)</span></li>
+          <li><span class="mk off">✕</span><span>Campaign budgeting &amp; media buying</span></li>
+          <li><span class="mk off">✕</span><span>Post-launch performance analytics</span></li>
+          <li><span class="mk off">✕</span><span>Long-term digital asset management / archive</span></li>
+        </ul>
+        <p class="muted" style="font-family:var(--mono);font-size:11px;text-transform:uppercase;margin-top:18px">Clear boundaries keep v1 focused on one job: <b style="color:var(--ink)">getting content approved.</b></p>
+      </div>
+    </div>
+  </div>
+  <div class="bot"><span>Greenlight · Product Specification</span><span>Scope</span></div>
+</section>
+
+<!-- 13 · BUILD PLAN -->
+<section class="slide">
+  <div class="pad">
+    <div class="top"><span class="wm"><span class="sq"></span>GREENLIGHT</span><span class="pageno">NEXT / <b>13</b></span></div>
+    <span class="kicker" style="margin-top:34px">What comes next</span>
+    <h2 class="disp sm">From specification to working product</h2>
+    <p class="lead" style="margin-top:18px">This specification is the foundation for the rest of the course. In the following assignments it will be turned into working software, built one slice at a time against the user stories defined here.</p>
+    <div class="cells c3" style="margin-top:28px">
+      <div class="cell" style="border-top:5px solid var(--accent)"><span class="eyebrow">Phase 1 · v1 core</span><h3 style="margin-top:10px">Ship the must-haves</h3><p>Submit &amp; auto-route, approval paths, in-place review with versioning, lead dashboard and audit trail.</p></div>
+      <div class="cell"><span class="eyebrow k">Phase 2 · should</span><h3 style="margin-top:10px">Harden the workflow</h3><p>SLA alerts &amp; notifications, template administration, and the restricted portal for external studios.</p></div>
+      <div class="cell" style="border-right:0"><span class="eyebrow k">Phase 3 · could</span><h3 style="margin-top:10px">Extend the reach</h3><p>Launch calendar / timeline view and integrations with the tools teams already use (Figma, email, Slack).</p></div>
+    </div>
+    <p style="margin-top:22px;font-size:15px;font-weight:600">This spec is written as <span class="rd">clear, testable stories with acceptance criteria</span>, precisely so the product can be built and verified one story at a time.</p>
+  </div>
+  <div class="bot"><span>Greenlight · Product Specification</span><span>Build plan</span></div>
+</section>
+
+<!-- 14 · CLOSE -->
+<section class="slide title">
+  <div class="pad">
+    <div class="top"><span class="wm"><span class="sq"></span>GREENLIGHT</span><span class="pageno">SUMMARY / <b>14</b></span></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+      <h1 class="hero" style="font-size:84px">Ships on time.<br>On brand.<br><span class="redblock">On record.</span></h1>
+    </div>
+    <div class="cells c3" style="border-color:var(--ink)">
+      <div class="cell"><span class="eyebrow">Value</span><p style="margin-top:10px;font-size:14px">One living version, one clear approval path for retail marketing teams.</p></div>
+      <div class="cell"><span class="eyebrow k">Impact</span><p style="margin-top:10px;font-size:14px">−57% cycle time, 94% on-time launches, compliant &amp; auditable sign-off.</p></div>
+      <div class="cell" style="border-right:0"><span class="eyebrow k">Next</span><p style="margin-top:10px;font-size:14px">A working prototype today; built into real software in the assignments ahead.</p></div>
+    </div>
+    <div class="metarow" style="margin-top:22px;border-top:0">
+      <div>Author<b>Eduardo Cunha · up202207126</b></div>
+      <div>Document<b>Greenlight · Product Specification</b></div>    </div>
+  </div>
+</section>
+
+</div>
+</body>
+</html>

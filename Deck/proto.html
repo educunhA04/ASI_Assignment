@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Spectral:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --accent:#3f8f4c;--a100:#eef7ee;--a200:#d5ecd6;--a300:#b0d9b3;--a400:#7fbf86;--a500:#4f9f5a;--a600:#3a8346;--a700:#2a6735;--a800:#1d4b26;
+    --bg:#ffffff;--surface:#faf9f7;--text:#201e1c;--divider:#e8e4df;
+    --n200:#ecebe8;--n300:#dcd9d4;--n400:#b7b3ad;--n500:#8a857f;--n600:#696460;
+    --amber:#c28d41;--amberBg:#fff3e4;--amberInk:#5a3b0a;
+    --red:#c0473f;--redBg:#fbeceb;--redInk:#7a2520;
+    --gold:#e1ad66;--ink:#1f1e1c;
+    --body:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    --head:'Spectral',Georgia,serif;
+    --r-sm:7px;--r-md:11px;--r-lg:16px;
+    --sh-sm:0 1px 2px rgba(20,15,10,.05),0 1px 3px rgba(20,15,10,.06);
+    --sh-md:0 4px 14px rgba(20,15,10,.08);
+    --sh-lg:0 16px 40px rgba(20,15,10,.14);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#c9c6c1;font-family:var(--body);color:var(--text);-webkit-font-smoothing:antialiased;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .app{width:1440px;height:900px;background:var(--bg);display:grid;grid-template-columns:244px 1fr;overflow:hidden}
+  /* sidebar */
+  aside{border-right:1px solid var(--divider);display:flex;flex-direction:column;gap:26px;padding:18px 14px;background:var(--bg)}
+  .logo{display:flex;align-items:center;gap:11px;padding:4px 8px}
+  .ring{width:23px;height:23px;border-radius:50%;border:1.6px solid var(--accent);display:grid;place-items:center}
+  .ring i{width:10px;height:10px;border-radius:50%;background:var(--accent);display:block}
+  .logo b{font-family:var(--head);font-weight:600;font-size:23px;letter-spacing:-.01em}
+  nav{display:flex;flex-direction:column;gap:2px}
+  .nav{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:var(--r-md);font-size:14px;color:var(--text);cursor:default}
+  .nav.on{background:var(--a100);color:var(--a800);font-weight:600}
+  .nav svg{width:17px;height:17px;flex:none}
+  .nav .badge{margin-left:auto;font-size:11px;padding:1px 7px;border-radius:10px;border:1px solid var(--accent);color:var(--a700);font-variant-numeric:tabular-nums}
+  .side-h{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--n500);padding:0 11px 7px}
+  .camp{display:flex;align-items:center;gap:11px;padding:7px 11px;font-size:13px;border-radius:var(--r-md)}
+  .camp .cd{width:7px;height:7px;border-radius:50%;flex:none}
+  .camp .ratio{margin-left:auto;font-size:11px;color:var(--n500);font-variant-numeric:tabular-nums}
+  .ws{margin-top:auto;display:flex;align-items:center;gap:11px;padding:14px 11px 0;border-top:1px solid var(--divider)}
+  .ws .b{width:30px;height:30px;border-radius:var(--r-md);border:1px solid var(--divider);display:grid;place-items:center;font-family:var(--head);font-weight:600;font-size:15px}
+  .ws .t{display:flex;flex-direction:column;line-height:1.25}.ws .t b{font-size:13px;font-weight:600}.ws .t span{font-size:11px;color:var(--n500)}
+  /* main */
+  main{display:flex;flex-direction:column;min-width:0;min-height:0}
+  header{display:flex;align-items:center;gap:18px;padding:14px 28px;border-bottom:1px solid var(--divider)}
+  .crumbs{flex:1;display:flex;align-items:center;gap:7px;font-size:13px;color:var(--n500)}
+  .crumbs b{color:var(--text);font-weight:500}
+  .search{position:relative;width:300px}
+  .search input{width:100%;height:36px;border:1px solid var(--divider);border-radius:var(--r-sm);padding:0 12px 0 34px;font:inherit;font-size:13px;background:var(--bg);color:var(--text)}
+  .search svg{position:absolute;left:11px;top:10px;opacity:.5}
+  .ibtn{width:36px;height:36px;border:1px solid var(--divider);border-radius:var(--r-sm);display:grid;place-items:center;position:relative;background:var(--bg)}
+  .ibtn .d{position:absolute;top:8px;right:9px;width:6px;height:6px;border-radius:50%;background:var(--red)}
+  .me{display:flex;align-items:center;gap:10px}
+  .me .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600}
+  .me .t{line-height:1.2}.me .t b{font-size:13px;font-weight:600;display:block}.me .t span{font-size:11px;color:var(--n500)}
+  .content{flex:1;min-height:0;overflow:hidden;padding:32px 36px}
+  .kick{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--a700);font-weight:600}
+  h1{font-family:var(--head);font-weight:400;font-size:44px;margin:7px 0 0;letter-spacing:-.01em}
+  .av{border-radius:50%;display:grid;place-items:center;font-weight:600}
+  /* cards */
+  .card{border:1px solid var(--divider);border-radius:var(--r-lg);background:var(--bg)}
+  .mrow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .metric{padding:18px 20px;display:flex;flex-direction:column;gap:5px}
+  .metric .l{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--n600)}
+  .metric .l .d{width:7px;height:7px;border-radius:50%}
+  .metric .v{font-family:var(--head);font-size:44px;line-height:1.02;font-variant-numeric:tabular-nums}
+  .metric .s{font-size:12px;color:var(--n500)}
+  .seg{display:inline-flex;border:1px solid var(--divider);border-radius:var(--r-sm);overflow:hidden}
+  .seg button{border:0;border-right:1px solid var(--divider);background:transparent;font:inherit;font-size:13px;padding:7px 13px;color:var(--text);cursor:default}
+  .seg button:last-child{border-right:0}
+  .seg button.on{box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--a700);border-radius:var(--r-sm)}
+  .thead{display:grid;grid-template-columns:2.4fr 1.4fr 1.3fr 1.2fr 120px;gap:14px;padding:9px 12px;border-bottom:1px solid var(--divider);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--n500)}
+  .trow{display:grid;grid-template-columns:2.4fr 1.4fr 1.3fr 1.2fr 120px;gap:14px;align-items:center;padding:13px 12px;border-bottom:1px solid var(--divider)}
+  .thumb{width:34px;height:34px;border-radius:var(--r-sm);border:3px solid var(--bg);outline:1px solid var(--divider);flex:none}
+  .anm{display:flex;align-items:center;gap:11px;min-width:0}
+  .anm b{font-size:14px;font-weight:500;white-space:nowrap}.anm small{font-size:12px;color:var(--n500)}
+  .dots{display:flex;gap:3px}.dots i{width:18px;height:4px;border-radius:2px;display:block}
+  .tag{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+  .tag .d{width:6px;height:6px;border-radius:50%}
+  .tag-neutral{background:var(--n200);color:var(--n600)}
+  .tag-outline{background:transparent;border:1px solid var(--divider)}
+  .rev{display:flex;align-items:center;gap:9px}.rev .av{width:24px;height:24px;font-size:10px}.rev span{font-size:13px}
+  .due{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+  .due b{font-size:13px;font-weight:500}.due small{font-size:11px}
+  /* buttons */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:600;border-radius:var(--r-sm);cursor:default;border:1px solid transparent}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-secondary{background:var(--bg);border-color:var(--divider);color:var(--text)}
+  .btn-ghost{background:transparent;color:var(--a700)}
+  .input{width:100%;border:1px solid var(--divider);border-radius:var(--r-sm);padding:10px 12px;font:inherit;font-size:13px;background:var(--bg);resize:none}
+  .hr{border:0;border-top:1px solid var(--divider);margin:0}
+</style>
+</head>
+<body>
+
+<!-- ============ SCREEN: DASHBOARD ============ -->
+<section class="app" id="dashboard">
+  <aside>
+    <div class="logo"><span class="ring"><i></i></span><b>Greenlight</b></div>
+    <nav>
+      <div class="nav on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard<span class="badge">3</span></div>
+      <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>Campaigns</div>
+      <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></svg>Asset review</div>
+      <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="8" height="8" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Approval paths</div>
+      <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>Audit trail</div>
+    </nav>
+    <div>
+      <div class="side-h">Active campaigns</div>
+      <div class="camp"><span class="cd" style="background:var(--red)"></span><span style="flex:1">Black Friday 2026</span><span class="ratio">3/8</span></div>
+      <div class="camp"><span class="cd" style="background:var(--a400)"></span><span style="flex:1">Holiday Gift Guide</span><span class="ratio">1/4</span></div>
+      <div class="camp"><span class="cd" style="background:var(--red)"></span><span style="flex:1">Cyber Monday Flash</span><span class="ratio">0/2</span></div>
+      <div class="camp"><span class="cd" style="background:var(--a400)"></span><span style="flex:1">Spring Launch 2027</span><span class="ratio">0/1</span></div>
+    </div>
+    <div class="ws"><span class="b">N</span><div class="t"><b>Northwind Goods</b><span>Marketing workspace</span></div></div>
+  </aside>
+  <main>
+    <header>
+      <div class="crumbs"><b>Dashboard</b></div>
+      <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input value="Search assets and campaigns" readonly></div>
+      <div class="ibtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="d"></span></div>
+      <div class="me"><span class="av" style="background:#eae7e7;color:#2d2b2b">LF</span><div class="t"><b>Lena Fischer</b><span>Marketing lead</span></div></div>
+    </header>
+    <div class="content">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:24px">
+        <div><div class="kick">Saturday, October 10</div><h1>What needs me</h1></div>
+        <p style="margin:0;font-size:14px;max-width:360px;color:var(--n600);text-align:right">3 assets are waiting on you. 4 assets across the workspace are at risk of missing launch.</p>
+      </div>
+      <div class="mrow" style="margin-bottom:26px">
+        <div class="card metric" style="border-color:var(--accent);background:#f7fbf7"><span class="l"><span class="d" style="background:var(--amber)"></span>Awaiting my review</span><span class="v">3</span><span class="s">You are the active step</span></div>
+        <div class="card metric"><span class="l"><span class="d" style="background:var(--red)"></span>At risk of missing launch</span><span class="v">4</span><span class="s">Not enough review time left</span></div>
+        <div class="card metric"><span class="l"><span class="d" style="background:var(--a500)"></span>Approved today</span><span class="v">2</span><span class="s">Cleared to ship</span></div>
+        <div class="card metric"><span class="l"><span class="d" style="background:var(--red)"></span>Blocked</span><span class="v">2</span><span class="s">Changes requested</span></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <h3 style="margin:0;font-family:var(--head);font-weight:500;font-size:22px">Needs me</h3>
+        <div class="seg"><button class="on">Needs me</button><button>At risk</button><button>Blocked</button><button>All open</button><button>Approved today</button></div>
+      </div>
+      <div class="thead"><span>Asset</span><span>Stage</span><span>Status</span><span>Reviewer</span><span style="text-align:right">Deadline</span></div>
+      <div class="trow">
+        <div class="anm"><span class="thumb" style="background:#1f1e1c"></span><div><b>BF_Hero_Instagram_v3</b><br><small>Black Friday 2026 · Social · Instagram</small></div></div>
+        <div><div class="dots" style="margin-bottom:5px"><i style="background:var(--a500)"></i><i style="background:var(--amber)"></i><i style="background:var(--n300)"></i></div><span style="font-size:12px;color:var(--n600)">Legal · step 2 of 3</span></div>
+        <div><span class="tag" style="background:var(--amberBg);color:var(--amberInk)"><span class="d" style="background:var(--amber)"></span>In Review</span></div>
+        <div class="rev"><span class="av" style="background:#ffe3bf;color:#5a3b0a">PS</span><span>Priya Shah</span></div>
+        <div class="due"><b style="color:var(--red);display:flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22V15"/></svg>Oct 12</b><small style="color:var(--red)">2 days left</small></div>
+      </div>
+      <div class="trow">
+        <div class="anm"><span class="thumb" style="background:#e9e1d3"></span><div><b>BF_Paid_Meta_Carousel</b><br><small>Black Friday 2026 · Paid · Meta</small></div></div>
+        <div><div class="dots" style="margin-bottom:5px"><i style="background:var(--a500)"></i><i style="background:var(--red)"></i><i style="background:var(--n300)"></i></div><span style="font-size:12px;color:var(--n600)">Legal · step 2 of 3</span></div>
+        <div><span class="tag" style="background:var(--redBg);color:var(--redInk)"><span class="d" style="background:var(--red)"></span>Changes Requested</span></div>
+        <div class="rev"><span class="av" style="background:#ffe3bf;color:#5a3b0a">PS</span><span>Priya Shah</span></div>
+        <div class="due"><b style="color:var(--red);display:flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22V15"/></svg>Oct 9</b><small style="color:var(--red)">1d overdue</small></div>
+      </div>
+      <div class="trow">
+        <div class="anm"><span class="thumb" style="background:#14202e"></span><div><b>Cyber_Homepage_Takeover</b><br><small>Cyber Monday Flash · Web · Homepage</small></div></div>
+        <div><div class="dots" style="margin-bottom:5px"><i style="background:var(--red)"></i><i style="background:var(--n300)"></i><i style="background:var(--n300)"></i></div><span style="font-size:12px;color:var(--n600)">Brand · step 1 of 3</span></div>
+        <div><span class="tag" style="background:var(--redBg);color:var(--redInk)"><span class="d" style="background:var(--red)"></span>Changes Requested</span></div>
+        <div class="rev"><span class="av" style="background:#d5ecd6;color:#1d4b26">JM</span><span>Jane Morales</span></div>
+        <div class="due"><b style="color:var(--red);display:flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22V15"/></svg>Oct 13</b><small style="color:var(--red)">3 days left</small></div>
+      </div>
+      <div class="trow">
+        <div class="anm"><span class="thumb" style="background:#2f4a3a"></span><div><b>GiftGuide_Promo_Email_20off</b><br><small>Holiday Gift Guide · Email · Promo</small></div></div>
+        <div><div class="dots" style="margin-bottom:5px"><i style="background:var(--a500)"></i><i style="background:var(--amber)"></i></div><span style="font-size:12px;color:var(--n600)">Legal · step 2 of 2</span></div>
+        <div><span class="tag" style="background:var(--amberBg);color:var(--amberInk)"><span class="d" style="background:var(--amber)"></span>In Review</span></div>
+        <div class="rev"><span class="av" style="background:#ffe3bf;color:#5a3b0a">PS</span><span>Priya Shah</span></div>
+        <div class="due"><b>Oct 16</b><small style="color:var(--n500)">6 days left</small></div>
+      </div>
+      <div class="trow">
+        <div class="anm"><span class="thumb" style="background:#5a2a26"></span><div><b>Holiday_Email_Header</b><br><small>Holiday Gift Guide · Email · Newsletter</small></div></div>
+        <div><div class="dots" style="margin-bottom:5px"><i style="background:var(--amber)"></i><i style="background:var(--n300)"></i></div><span style="font-size:12px;color:var(--n600)">Brand · step 1 of 2</span></div>
+        <div><span class="tag" style="background:var(--amberBg);color:var(--amberInk)"><span class="d" style="background:var(--amber)"></span>In Review</span></div>
+        <div class="rev"><span class="av" style="background:#d5ecd6;color:#1d4b26">JM</span><span>Jane Morales</span></div>
+        <div class="due"><b>Oct 14</b><small style="color:var(--n500)">4 days left</small></div>
+      </div>
+      <div class="trow" style="border-bottom:0">
+        <div class="anm"><span class="thumb" style="background:#1f1e1c"></span><div><b>BF_InStore_Window_A1</b><br><small>Black Friday 2026 · In-store · Window</small></div></div>
+        <div><div class="dots" style="margin-bottom:5px"><i style="background:var(--a500)"></i><i style="background:var(--a500)"></i><i style="background:var(--amber)"></i></div><span style="font-size:12px;color:var(--n600)">Exec · step 3 of 3</span></div>
+        <div><span class="tag" style="background:var(--amberBg);color:var(--amberInk)"><span class="d" style="background:var(--amber)"></span>In Review</span></div>
+        <div class="rev"><span class="av" style="background:#e1e4ea;color:#2a3242">DO</span><span>David Okafor</span></div>
+        <div class="due"><b>Oct 15</b><small style="color:var(--n500)">5 days left</small></div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- ============ SCREEN: ASSET REVIEW ============ -->
+<section class="app" id="asset">
+  <aside>
+    <div class="logo"><span class="ring"><i></i></span><b>Greenlight</b></div>
+    <nav>
+      <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard<span class="badge">3</span></div>
+      <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>Campaigns</div>
+      <div class="nav on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></svg>Asset review</div>
+      <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="8" height="8" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Approval paths</div>
+      <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>Audit trail</div>
+    </nav>
+    <div>
+      <div class="side-h">Active campaigns</div>
+      <div class="camp"><span class="cd" style="background:var(--red)"></span><span style="flex:1">Black Friday 2026</span><span class="ratio">3/8</span></div>
+      <div class="camp"><span class="cd" style="background:var(--a400)"></span><span style="flex:1">Holiday Gift Guide</span><span class="ratio">1/4</span></div>
+      <div class="camp"><span class="cd" style="background:var(--red)"></span><span style="flex:1">Cyber Monday Flash</span><span class="ratio">0/2</span></div>
+    </div>
+    <div class="ws"><span class="b">N</span><div class="t"><b>Northwind Goods</b><span>Marketing workspace</span></div></div>
+  </aside>
+  <main>
+    <header>
+      <div class="crumbs">Campaigns<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m9 18 6-6-6-6"/></svg>Black Friday 2026<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m9 18 6-6-6-6"/></svg><b>BF_Hero_Instagram_v3</b></div>
+      <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input value="Search assets and campaigns" readonly></div>
+      <div class="ibtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="d"></span></div>
+      <div class="me"><span class="av" style="background:#ffe3bf;color:#5a3b0a">PS</span><div class="t"><b>Priya Shah</b><span>Legal reviewer</span></div></div>
+    </header>
+    <div style="flex:1;display:grid;grid-template-columns:1fr 412px;min-height:0">
+      <section style="display:flex;flex-direction:column;gap:16px;padding:26px 32px;border-right:1px solid var(--divider);min-width:0">
+        <div>
+          <div style="display:flex;gap:8px;margin-bottom:10px">
+            <span class="tag tag-neutral">Black Friday 2026</span>
+            <span class="tag tag-neutral">Social · Instagram</span>
+            <span class="tag" style="background:var(--amberBg);color:var(--amberInk)"><span class="d" style="background:var(--amber)"></span>In Review</span>
+          </div>
+          <h1 style="font-size:30px;font-family:var(--head)">BF_Hero_Instagram_v3</h1>
+          <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--red);margin-top:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22V15"/></svg>Due Oct 12 · 2 days left · at risk of missing launch · launches with Black Friday 2026 on Nov 27</div>
+        </div>
+        <div style="flex:1;display:grid;place-items:center;padding:24px;border:1px solid var(--divider);border-radius:var(--r-lg);background:var(--surface);min-height:0">
+          <div style="width:380px;background:#fff;border-radius:var(--r-md);box-shadow:var(--sh-md);overflow:hidden">
+            <div style="display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid #eee;font-size:12px;color:#2d2b2b"><span style="width:22px;height:22px;border-radius:50%;border:1px solid #ddd;display:grid;place-items:center;font-family:var(--head);font-weight:600;font-size:12px">N</span>@northwindgoods · Instagram feed<span style="margin-left:auto;font-size:11px;color:#9b9797">1080 × 1080</span></div>
+            <div style="position:relative;aspect-ratio:1/1;background:#1f1e1c;color:#f3f2f2;padding:30px;display:flex;flex-direction:column;justify-content:space-between">
+              <div style="display:flex;justify-content:space-between;font-size:11px;letter-spacing:.28em"><span>NORTHWIND</span><span style="opacity:.7;letter-spacing:.12em">BLACK FRIDAY</span></div>
+              <div><div style="font-family:var(--head);font-size:56px;line-height:.98;color:var(--gold)">40% off sitewide.</div><div style="font-size:14px;opacity:.85;margin-top:10px">Thursday to Sunday, online and in store</div></div>
+              <div style="display:flex;flex-direction:column;gap:9px;align-items:flex-start"><span style="font-family:var(--head);font-weight:600;font-size:15px;padding:8px 16px;border:1px solid currentColor;border-radius:2px">Shop the sale</span><span style="font-size:10px;opacity:.75;line-height:1.4">Exclusions apply. Offer ends 11/30/26 at 11:59 PM PT. See northwindgoods.com/terms.</span></div>
+              <button style="position:absolute;left:40%;top:88%;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50% 50% 50% 2px;display:grid;place-items:center;font-size:11px;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);background:#c28d41;color:#fff">1</button>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--n500)"><span>v3 · uploaded Oct 9 by Marco Ruiz · 1080 × 1080</span><span>Click a pin to jump to its comment</span></div>
+      </section>
+      <aside style="display:flex;flex-direction:column;min-width:0">
+        <div style="padding:18px 20px 14px;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--n500)">Version</span><span class="btn btn-ghost" style="font-size:12px;padding:2px">View audit trail</span></div>
+          <div class="seg" style="width:100%">
+            <button style="flex:1;flex-direction:column;gap:0;display:flex">v1<span style="font-size:10px;opacity:.7">Oct 5</span></button>
+            <button style="flex:1;flex-direction:column;gap:0;display:flex">v2<span style="font-size:10px;opacity:.7">Oct 7</span></button>
+            <button class="on" style="flex:1;flex-direction:column;gap:0;display:flex">v3<span style="font-size:10px;opacity:.7">Oct 9</span></button>
+          </div>
+        </div>
+        <div style="padding:14px 20px;border-top:1px solid var(--divider);display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--n500)">Approval path</span><span style="font-size:12px;color:var(--n500)">Promo with price claim</span></div>
+          <div style="display:flex">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="display:flex;align-items:center;width:100%"><span style="flex:1"></span><span style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--a500);color:#fff"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg></span><span style="flex:1;height:1.5px;background:var(--a500)"></span></div><span style="font-family:var(--head);font-weight:600;font-size:16px">Brand</span><span style="font-size:11px;color:var(--a800)">Approved</span><span style="font-size:11px;color:var(--n500)">Jane Morales</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="display:flex;align-items:center;width:100%"><span style="flex:1;height:1.5px;background:var(--a500)"></span><span style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--amber);box-shadow:0 0 0 4px var(--amberBg)"><span style="width:10px;height:10px;border-radius:50%;background:var(--amber)"></span></span><span style="flex:1;height:1.5px;background:var(--n300)"></span></div><span style="font-family:var(--head);font-weight:600;font-size:16px">Legal</span><span style="font-size:11px;color:var(--amberInk)">In Review</span><span style="font-size:11px;color:var(--n500)">Priya Shah</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="display:flex;align-items:center;width:100%"><span style="flex:1;height:1.5px;background:var(--n300)"></span><span style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1.5px dashed var(--n400);font-size:12px;color:var(--n600)">3</span><span style="flex:1"></span></div><span style="font-family:var(--head);font-weight:600;font-size:16px">Exec</span><span style="font-size:11px;color:var(--n500)">Pending</span><span style="font-size:11px;color:var(--n500)">David Okafor</span></div>
+          </div>
+          <span style="font-size:13px;color:var(--n600)">Waiting on Legal · Priya Shah (you)</span>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <span class="btn btn-primary" style="padding:12px;font-size:16px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Approve</span>
+            <span class="btn" style="padding:12px;font-size:16px;border:1px solid var(--red);color:#a3342d">Request changes</span>
+          </div>
+        </div>
+        <div style="flex:1;border-top:1px solid var(--divider);display:flex;flex-direction:column;min-height:0">
+          <div style="padding:14px 20px 0;display:flex;align-items:center;justify-content:space-between"><span style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--n500)">Comments on v3</span><span style="font-size:12px;color:var(--n500)">3</span></div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:2px;padding:10px 14px">
+            <div style="display:flex;gap:10px;padding:10px 8px">
+              <span class="av" style="width:28px;height:28px;font-size:11px;background:#f7dcd9;color:#6b1f1b;flex:none">MR</span>
+              <div><div style="font-size:13px"><b>Marco Ruiz</b> <span style="font-size:11px;color:var(--n500)">Studio Halden · Oct 9, 11:40</span></div><p style="margin:3px 0 0;font-size:13px;line-height:1.5">v3 is up. Added end date and terms link, bumped disclaimer to 10pt.</p></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;padding:6px 8px;font-size:12px;color:var(--a700)"><span style="width:18px;height:18px;border-radius:50%;border:1px solid currentColor;display:grid;place-items:center"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>Brand approved v3 · routed to Legal<span style="margin-left:auto;opacity:.75">Oct 9, 16:02</span></div>
+            <div style="display:flex;gap:10px;padding:10px 8px;border-radius:var(--r-md);background:#f7fbf7">
+              <span class="av" style="width:28px;height:28px;font-size:11px;background:#ffe3bf;color:#5a3b0a;flex:none">PS</span>
+              <div style="flex:1"><div style="display:flex;align-items:baseline;gap:6px"><b style="font-size:13px">Priya Shah</b> <span style="font-size:11px;color:var(--n500)">Legal · Oct 10, 09:18</span><span style="margin-left:auto;min-width:20px;height:20px;padding:0 5px;border-radius:50% 50% 50% 2px;display:grid;place-items:center;font-size:10px;color:#fff;background:#c28d41">1</span></div><p style="margin:3px 0 0;font-size:13px;line-height:1.5">Checking the end date against the promo calendar. Is it Nov 30 or Dec 1 for the in-store leg?</p></div>
+            </div>
+            <div style="display:flex;gap:10px;padding:10px 8px">
+              <span class="av" style="width:28px;height:28px;font-size:11px;background:#f7dcd9;color:#6b1f1b;flex:none">MR</span>
+              <div><div style="font-size:13px"><b>Marco Ruiz</b> <span style="font-size:11px;color:var(--n500)">Studio Halden · Oct 10, 09:31</span></div><p style="margin:3px 0 0;font-size:13px;line-height:1.5">Promo calendar says Nov 30, 11:59 PM PT for both. Store ops confirmed.</p></div>
+            </div>
+          </div>
+          <div style="padding:12px 20px 16px;border-top:1px solid var(--divider)"><div class="input" style="min-height:52px;color:var(--n500)">Leave feedback on v3…</div></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</section>
+
+<!-- ============ SCREEN: APPROVAL PATHS ============ -->
+<section class="app" id="workflows">
+  <aside>
+    <div class="logo"><span class="ring"><i></i></span><b>Greenlight</b></div>
+    <nav>
+      <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard<span class="badge">3</span></div>
+      <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>Campaigns</div>
+      <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></svg>Asset review</div>
+      <div class="nav on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="8" height="8" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Approval paths</div>
+      <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>Audit trail</div>
+    </nav>
+    <div>
+      <div class="side-h">Active campaigns</div>
+      <div class="camp"><span class="cd" style="background:var(--red)"></span><span style="flex:1">Black Friday 2026</span><span class="ratio">3/8</span></div>
+      <div class="camp"><span class="cd" style="background:var(--a400)"></span><span style="flex:1">Holiday Gift Guide</span><span class="ratio">1/4</span></div>
+    </div>
+    <div class="ws"><span class="b">N</span><div class="t"><b>Northwind Goods</b><span>Marketing workspace</span></div></div>
+  </aside>
+  <main>
+    <header>
+      <div class="crumbs">Settings<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m9 18 6-6-6-6"/></svg><b>Approval paths</b></div>
+      <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input value="Search assets and campaigns" readonly></div>
+      <div class="ibtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="d"></span></div>
+      <div class="me"><span class="av" style="background:#eae7e7;color:#2d2b2b">LF</span><div class="t"><b>Lena Fischer</b><span>Marketing lead</span></div></div>
+    </header>
+    <div class="content">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:22px">
+        <div><div class="kick">Workspace settings</div><h1>Approval paths</h1></div>
+        <p style="margin:0;font-size:13px;max-width:380px;color:var(--n600);text-align:right">Each asset is routed through a template when it is submitted. Routing rules pick the template automatically.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:280px 1fr;gap:28px;align-items:start">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="card" style="padding:16px;border-color:var(--accent);box-shadow:var(--sh-sm)"><div style="font-family:var(--head);font-weight:600;font-size:17px">Promo with price claim</div><div style="font-size:12px;color:var(--n600);margin-top:4px">Brand → Legal → Exec</div><div style="font-size:11px;color:var(--n500);margin-top:5px">Used by 14 assets</div></div>
+          <div class="card" style="padding:16px"><div style="font-family:var(--head);font-weight:600;font-size:17px">Standard social</div><div style="font-size:12px;color:var(--n600);margin-top:4px">Brand</div><div style="font-size:11px;color:var(--n500);margin-top:5px">Used by 31 assets</div></div>
+          <div class="card" style="padding:16px"><div style="font-family:var(--head);font-weight:600;font-size:17px">Lifecycle email</div><div style="font-size:12px;color:var(--n600);margin-top:4px">Brand → Legal</div><div style="font-size:11px;color:var(--n500);margin-top:5px">Used by 9 assets</div></div>
+          <div class="card" style="padding:16px"><div style="font-family:var(--head);font-weight:600;font-size:17px">In-store signage</div><div style="font-size:12px;color:var(--n600);margin-top:4px">Brand → Legal → Exec → Production</div><div style="font-size:11px;color:var(--n500);margin-top:5px">Used by 6 assets</div></div>
+          <div class="card" style="padding:16px"><div style="font-family:var(--head);font-weight:600;font-size:17px">Agency submission</div><div style="font-size:12px;color:var(--n600);margin-top:4px">Producer → Brand → Exec</div><div style="font-size:11px;color:var(--n500);margin-top:5px">Used by 11 assets</div></div>
+        </div>
+        <div class="card" style="padding:26px;display:flex;flex-direction:column;gap:20px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0 0 4px;font-family:var(--head);font-weight:600;font-size:26px">Promo with price claim</h2><p style="margin:0;font-size:14px;color:var(--n600)">For any asset that states a price, discount or offer.</p></div><span class="tag" style="background:var(--a100);color:var(--a800)">3 steps</span></div>
+          <div><div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--n500);margin-bottom:8px">Applies when</div><div style="display:flex;gap:7px"><span class="tag tag-outline" style="color:var(--a700)">Copy contains %, $ or “off”</span><span class="tag tag-outline" style="color:var(--a700)">Any channel</span></div></div>
+          <hr class="hr">
+          <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--n500)">Steps</div>
+          <div style="display:flex;align-items:stretch;gap:10px;flex-wrap:wrap">
+            <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;font-size:12px;color:var(--n500)"><span style="width:11px;height:11px;border-radius:50%;border:1.5px solid currentColor"></span>Submitted</div>
+            <div style="display:flex;align-items:center;color:var(--n400)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></div>
+            <div style="width:172px;border:1px solid var(--divider);border-top:2px solid var(--accent);border-radius:var(--r-md);padding:14px;display:flex;flex-direction:column;gap:9px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;color:var(--n500)">Step 1</span></div><span style="font-family:var(--head);font-weight:600;font-size:20px">Brand</span><div style="display:flex;align-items:center;gap:6px"><span class="av" style="width:22px;height:22px;font-size:9px;background:#d5ecd6;color:#1d4b26">JM</span><span style="font-size:12px">Jane Morales</span></div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--n600);border-top:1px solid var(--divider);padding-top:6px"><span>Any one</span><span>SLA 24h</span></div></div>
+            <div style="display:flex;align-items:center;color:var(--n400)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></div>
+            <div style="width:172px;border:1px solid var(--divider);border-top:2px solid var(--accent);border-radius:var(--r-md);padding:14px;display:flex;flex-direction:column;gap:9px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;color:var(--n500)">Step 2</span></div><span style="font-family:var(--head);font-weight:600;font-size:20px">Legal</span><div style="display:flex;align-items:center;gap:6px"><span class="av" style="width:22px;height:22px;font-size:9px;background:#ffe3bf;color:#5a3b0a">PS</span><span style="font-size:12px">Priya Shah</span></div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--n600);border-top:1px solid var(--divider);padding-top:6px"><span>Required</span><span>SLA 48h</span></div></div>
+            <div style="display:flex;align-items:center;color:var(--n400)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></div>
+            <div style="width:172px;border:1px solid var(--divider);border-top:2px solid var(--accent);border-radius:var(--r-md);padding:14px;display:flex;flex-direction:column;gap:9px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;color:var(--n500)">Step 3</span></div><span style="font-family:var(--head);font-weight:600;font-size:20px">Exec</span><div style="display:flex;align-items:center;gap:6px"><span class="av" style="width:22px;height:22px;font-size:9px;background:#e1e4ea;color:#2a3242">DO</span><span style="font-size:12px">David Okafor</span></div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--n600);border-top:1px solid var(--divider);padding-top:6px"><span>Required</span><span>SLA 24h</span></div></div>
+            <div style="display:flex;align-items:center;color:var(--n400)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></div>
+            <div style="width:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1px dashed var(--n400);border-radius:var(--r-md);color:var(--a700);font-size:13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Add step</div>
+            <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;font-size:12px;color:var(--a700)"><span style="width:11px;height:11px;border-radius:50%;background:var(--accent)"></span>Ready to ship</div>
+          </div>
+          <hr class="hr">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;font-size:13px">
+            <div><div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--n500);margin-bottom:4px">On changes requested</div>Return to submitter. Approved steps re-run on the new version.</div>
+            <div><div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--n500);margin-bottom:4px">At risk when</div>Remaining SLA exceeds time to the asset’s launch date.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- ============ SCREEN: AUDIT TRAIL ============ -->
+<section class="app" id="audit">
+  <aside>
+    <div class="logo"><span class="ring"><i></i></span><b>Greenlight</b></div>
+    <nav>
+      <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard<span class="badge">3</span></div>
+      <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>Campaigns</div>
+      <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></svg>Asset review</div>
+      <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="8" height="8" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Approval paths</div>
+      <div class="nav on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>Audit trail</div>
+    </nav>
+    <div>
+      <div class="side-h">Active campaigns</div>
+      <div class="camp"><span class="cd" style="background:var(--red)"></span><span style="flex:1">Black Friday 2026</span><span class="ratio">3/8</span></div>
+      <div class="camp"><span class="cd" style="background:var(--a400)"></span><span style="flex:1">Holiday Gift Guide</span><span class="ratio">1/4</span></div>
+    </div>
+    <div class="ws"><span class="b">N</span><div class="t"><b>Northwind Goods</b><span>Marketing workspace</span></div></div>
+  </aside>
+  <main>
+    <header>
+      <div class="crumbs"><b>Audit trail</b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m9 18 6-6-6-6"/></svg>BF_Hero_Instagram_v3</div>
+      <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input value="Search assets and campaigns" readonly></div>
+      <div class="ibtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="d"></span></div>
+      <div class="me"><span class="av" style="background:#eae7e7;color:#2d2b2b">LF</span><div class="t"><b>Lena Fischer</b><span>Marketing lead</span></div></div>
+    </header>
+    <div class="content" style="max-width:920px">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:18px">
+        <div><div class="kick">Audit trail</div><h1 style="font-size:38px">BF_Hero_Instagram_v3</h1></div>
+        <div style="width:280px"><label style="font-size:12px;color:var(--n500)">Asset</label><div class="input" style="margin-top:5px;display:flex;align-items:center;justify-content:space-between">BF_Hero_Instagram_v3<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m6 9 6 6 6-6"/></svg></div></div>
+      </div>
+      <div style="display:flex;gap:16px;align-items:center;font-size:13px;padding:14px 0;border-top:1px solid var(--divider);border-bottom:1px solid var(--divider);margin-bottom:24px">
+        <span>Black Friday 2026</span><span style="color:var(--n400)">/</span><span>Brand → Legal → Exec</span><span style="color:var(--n400)">/</span>
+        <span class="tag" style="background:var(--amberBg);color:var(--amberInk)"><span class="d" style="background:var(--amber)"></span>In Review</span>
+        <span class="btn btn-ghost" style="margin-left:auto;font-size:13px">Open review</span>
+      </div>
+      <div style="display:flex;flex-direction:column">
+        <div style="display:grid;grid-template-columns:130px 24px 1fr;gap:14px"><span style="font-size:12px;color:var(--n600);text-align:right;padding-top:2px">Oct 10, 09:18</span><div style="display:flex;flex-direction:column;align-items:center"><span style="width:14px;height:14px;margin-top:4px;border-radius:50%;border:1.5px solid var(--amber);background:var(--amber)"></span><span style="flex:1;width:1px;background:var(--divider)"></span></div><div style="padding-bottom:22px"><div style="display:flex;gap:10px"><span class="av" style="width:26px;height:26px;font-size:10px;background:#ffe3bf;color:#5a3b0a">PS</span><div><span style="font-size:14px"><b>Priya Shah</b> <span style="color:var(--n600)">(Legal)</span> is reviewing v3</span><br><span style="font-size:12px;color:var(--amber)">In review</span></div></div></div></div>
+        <div style="display:grid;grid-template-columns:130px 24px 1fr;gap:14px"><span style="font-size:12px;color:var(--n600);text-align:right;padding-top:2px">Oct 9, 16:02</span><div style="display:flex;flex-direction:column;align-items:center"><span style="width:14px;height:14px;margin-top:4px;border-radius:50%;background:#4f9f5a"></span><span style="flex:1;width:1px;background:var(--divider)"></span></div><div style="padding-bottom:22px"><div style="display:flex;gap:10px"><span class="av" style="width:26px;height:26px;font-size:10px;background:#d5ecd6;color:#1d4b26">JM</span><div><span style="font-size:14px"><b>Jane Morales</b> <span style="color:var(--n600)">(Brand)</span> approved v3</span><br><span style="font-size:12px;color:#4f9f5a">Approved</span></div></div></div></div>
+        <div style="display:grid;grid-template-columns:130px 24px 1fr;gap:14px"><span style="font-size:12px;color:var(--n600);text-align:right;padding-top:2px">Oct 9, 11:40</span><div style="display:flex;flex-direction:column;align-items:center"><span style="width:14px;height:14px;margin-top:4px;border-radius:50%;border:1.5px solid #9b9797"></span><span style="flex:1;width:1px;background:var(--divider)"></span></div><div style="padding-bottom:22px"><div style="display:flex;gap:10px"><span class="av" style="width:26px;height:26px;font-size:10px;background:#f7dcd9;color:#6b1f1b">MR</span><div><span style="font-size:14px"><b>Marco Ruiz</b> <span style="color:var(--n600)">(Studio Halden)</span> uploaded v3</span><br><span style="font-size:12px;color:var(--n500)">New version</span></div></div></div></div>
+        <div style="display:grid;grid-template-columns:130px 24px 1fr;gap:14px"><span style="font-size:12px;color:var(--n600);text-align:right;padding-top:2px">Oct 8, 09:06</span><div style="display:flex;flex-direction:column;align-items:center"><span style="width:14px;height:14px;margin-top:4px;border-radius:50%;background:#c0473f"></span><span style="flex:1;width:1px;background:var(--divider)"></span></div><div style="padding-bottom:22px"><div style="display:flex;gap:10px"><span class="av" style="width:26px;height:26px;font-size:10px;background:#ffe3bf;color:#5a3b0a">PS</span><div><span style="font-size:14px"><b>Priya Shah</b> <span style="color:var(--n600)">(Legal)</span> requested changes on v2</span><br><span style="font-size:12px;color:#c0473f">Changes requested</span></div></div></div></div>
+        <div style="display:grid;grid-template-columns:130px 24px 1fr;gap:14px"><span style="font-size:12px;color:var(--n600);text-align:right;padding-top:2px">Oct 7, 15:42</span><div style="display:flex;flex-direction:column;align-items:center"><span style="width:14px;height:14px;margin-top:4px;border-radius:50%;background:#4f9f5a"></span><span style="flex:1;width:1px;background:var(--divider)"></span></div><div style="padding-bottom:22px"><div style="display:flex;gap:10px"><span class="av" style="width:26px;height:26px;font-size:10px;background:#d5ecd6;color:#1d4b26">JM</span><div><span style="font-size:14px"><b>Jane Morales</b> <span style="color:var(--n600)">(Brand)</span> approved v2</span><br><span style="font-size:12px;color:#4f9f5a">Approved</span></div></div></div></div>
+        <div style="display:grid;grid-template-columns:130px 24px 1fr;gap:14px"><span style="font-size:12px;color:var(--n600);text-align:right;padding-top:2px">Oct 5, 17:48</span><div style="display:flex;flex-direction:column;align-items:center"><span style="width:14px;height:14px;margin-top:4px;border-radius:50%;background:#3f8f4c"></span></div><div><div style="display:flex;gap:10px"><span class="av" style="width:26px;height:26px;font-size:10px;background:#eae7e7;color:#2d2b2b">LF</span><div><span style="font-size:14px"><b>Lena Fischer</b> <span style="color:var(--n600)">(Marketing lead)</span> routed via “Promo with price claim” (price claim detected)</span><br><span style="font-size:12px;color:var(--a700)">Routing</span></div></div></div></div>
+      </div>
+    </div>
+  </main>
+</section>
+
+</body>
+</html>
