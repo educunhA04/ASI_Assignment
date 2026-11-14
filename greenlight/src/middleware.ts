@@ -28,16 +28,20 @@ export async function middleware(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
   const { pathname } = request.nextUrl;
 
-  if (!user && !pathname.startsWith("/login")) {
+  // The public marketing landing lives in /public/landing and is reachable to everyone.
+  const isLanding = pathname === "/" || pathname.startsWith("/landing");
+
+  if (user && (pathname === "/login" || pathname === "/" || pathname.startsWith("/landing"))) {
+    return NextResponse.redirect(new URL("/dashboard", request.url));
+  }
+
+  // Logged-out visitors land on the marketing page (served from /public/landing).
+  if (!user && pathname === "/") {
+    return NextResponse.redirect(new URL("/landing/index.html", request.url));
+  }
+
+  if (!user && !pathname.startsWith("/login") && !isLanding) {
     return NextResponse.redirect(new URL("/login", request.url));
-  }
-
-  if (user && pathname === "/login") {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
-  }
-
-  if (user && pathname === "/") {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
   return supabaseResponse;
