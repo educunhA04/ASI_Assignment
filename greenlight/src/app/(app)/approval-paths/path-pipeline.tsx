@@ -47,30 +47,30 @@ export default function PathPipeline({ path, steps, assetCount }: {
   assetCount: number;
 }) {
   return (
-    <div className="border border-zinc-200 rounded-2xl overflow-hidden hover:border-zinc-300 transition-colors animate-fade-up">
+    <div className="border border-app rounded-2xl overflow-hidden hover:border-[var(--border-strong)] transition-colors animate-fade-up">
       {/* Header */}
-      <div className="px-6 pt-5 pb-4 border-b border-zinc-100 flex items-start justify-between">
+      <div className="px-6 pt-5 pb-4 border-b border-app flex items-start justify-between">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h3 className="font-semibold text-zinc-900">{path.name}</h3>
+            <h3 className="font-semibold text-ink">{path.name}</h3>
             {path.applies_when && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-red-600 bg-red-50 border border-red-100 px-2 py-0.5 rounded-full uppercase tracking-wider">
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[var(--accent)] bg-red-50 border border-red-100 px-2 py-0.5 rounded-full uppercase tracking-wider">
                 <span className="text-red-400"></span> Auto-routes
               </span>
             )}
           </div>
-          {path.description && <p className="text-xs text-zinc-400">{path.description}</p>}
+          {path.description && <p className="text-xs text-muted-c">{path.description}</p>}
           {path.applies_when && (
-            <p className="text-xs text-zinc-400 mt-1">
-              Applies when name contains: <span className="font-mono text-zinc-600 bg-zinc-100 px-1.5 py-0.5 rounded text-[11px]">{path.applies_when}</span>
+            <p className="text-xs text-muted-c mt-1">
+              Applies when name contains: <span className="font-mono text-ink-soft bg-surface-2 px-1.5 py-0.5 rounded text-[11px]">{path.applies_when}</span>
             </p>
           )}
         </div>
-        <span className="text-xs text-zinc-400 tabular-nums shrink-0 ml-4">{assetCount} asset{assetCount !== 1 ? "s" : ""}</span>
+        <span className="text-xs text-muted-c tabular-nums shrink-0 ml-4">{assetCount} asset{assetCount !== 1 ? "s" : ""}</span>
       </div>
 
       {/* Pipeline visualisation */}
-      <div className="px-6 py-5 bg-zinc-50/50">
+      <div className="px-6 py-5 bg-surface-2/50">
         <div className="flex items-center gap-0">
           {/* Submit node */}
           <PipelineNode
@@ -78,7 +78,7 @@ export default function PathPipeline({ path, steps, assetCount }: {
             label="Submit"
             sublabel="Creator"
             bg="bg-zinc-800"
-            textColor="text-zinc-500"
+            textColor="text-muted-c"
             isFirst
           />
 
@@ -125,9 +125,9 @@ function PipelineNode({
       {!isFirst && (
         <div className="relative flex items-center w-10">
           <div className="absolute inset-0 flex items-center">
-            <div className="w-full h-px bg-zinc-200" />
+            <div className="w-full h-px bg-surface-2" />
           </div>
-          <div className="absolute left-1/2 -translate-x-1/2 w-2 h-2 rotate-45 border-t border-r border-zinc-300 translate-x-2" />
+          <div className="absolute left-1/2 -translate-x-1/2 w-2 h-2 rotate-45 border-t border-r border-[var(--border-strong)] translate-x-2" />
         </div>
       )}
 
@@ -137,7 +137,7 @@ function PipelineNode({
           {icon}
         </div>
         <div className="text-center">
-          <p className="text-xs font-semibold text-zinc-700">{label}</p>
+          <p className="text-xs font-semibold text-ink-soft">{label}</p>
           <p className={`text-[10px] font-medium ${textColor}`}>{sublabel}</p>
         </div>
       </div>
@@ -159,7 +159,7 @@ function ShipNode() {
           <ShipCheckIcon />
         </div>
         <div className="text-center">
-          <p className="text-xs font-semibold text-zinc-700">Ship</p>
+          <p className="text-xs font-semibold text-ink-soft">Ship</p>
           <p className="text-[10px] font-medium text-green-600">Cleared</p>
         </div>
       </div>

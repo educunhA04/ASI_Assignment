@@ -67,25 +67,25 @@ export default async function AssetReviewPage({ params }: { params: Promise<{ id
       {/* Main content */}
       <div className="flex-1 overflow-auto px-8 py-8">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-sm text-gray-400 mb-6">
-          <Link href="/campaigns" className="hover:text-gray-600">Campaigns</Link>
+        <div className="flex items-center gap-2 text-sm text-muted-c mb-6">
+          <Link href="/campaigns" className="hover:text-ink">Campaigns</Link>
           <span>/</span>
-          <Link href={`/campaigns/${asset.campaign?.id}`} className="hover:text-gray-600">{asset.campaign?.name}</Link>
+          <Link href={`/campaigns/${asset.campaign?.id}`} className="hover:text-ink">{asset.campaign?.name}</Link>
           <span>/</span>
-          <span className="text-gray-900">{asset.name}</span>
+          <span className="text-ink">{asset.name}</span>
         </div>
 
         {/* Asset header */}
         <div className="flex items-start gap-3 mb-6">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{asset.campaign?.name}</span>
-              <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded capitalize">{asset.channel}</span>
+              <span className="text-xs bg-surface-2 text-muted-c px-2 py-0.5 rounded">{asset.campaign?.name}</span>
+              <span className="text-xs bg-surface-2 text-muted-c px-2 py-0.5 rounded capitalize">{asset.channel}</span>
               <StatusChip status={asset.status as AssetStatus} />
             </div>
-            <h1 className="text-xl font-bold text-gray-900">{asset.name}</h1>
+            <h1 className="text-xl font-bold text-ink">{asset.name}</h1>
             {asset.launch_date && (
-              <p className="text-xs text-gray-400 mt-1">
+              <p className="text-xs text-muted-c mt-1">
                 Launch: {new Date(asset.launch_date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
               </p>
             )}
@@ -94,20 +94,20 @@ export default async function AssetReviewPage({ params }: { params: Promise<{ id
 
         {/* File preview */}
         {currentVersion && (
-          <div className="border border-gray-200 rounded-xl overflow-hidden mb-6">
-            <div className="bg-gray-50 px-4 py-2.5 border-b border-gray-200 flex items-center justify-between">
-              <span className="text-xs text-gray-500 font-medium">{currentVersion.file_name}</span>
-              <a href={currentVersion.file_url} target="_blank" rel="noopener noreferrer" className="text-xs text-red-600 hover:underline">Open original</a>
+          <div className="border border-app rounded-xl overflow-hidden mb-6">
+            <div className="bg-surface-2 px-4 py-2.5 border-b border-app flex items-center justify-between">
+              <span className="text-xs text-muted-c font-medium">{currentVersion.file_name}</span>
+              <a href={currentVersion.file_url} target="_blank" rel="noopener noreferrer" className="text-xs text-[var(--accent)] hover:underline">Open original</a>
             </div>
-            <div className="p-4 min-h-48 flex items-center justify-center bg-gray-50">
+            <div className="p-4 min-h-48 flex items-center justify-center bg-surface-2">
               {currentVersion.file_type?.startsWith("image/") ? (
                 <img src={currentVersion.file_url} alt={asset.name} className="max-h-96 max-w-full rounded object-contain" />
               ) : currentVersion.file_type === "application/pdf" ? (
                 <iframe src={currentVersion.file_url} className="w-full h-96 rounded" title={asset.name} />
               ) : (
                 <div className="text-center">
-                  <p className="text-sm text-gray-500">{currentVersion.file_name}</p>
-                  <a href={currentVersion.file_url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm font-medium text-red-600 hover:underline">Download file</a>
+                  <p className="text-sm text-muted-c">{currentVersion.file_name}</p>
+                  <a href={currentVersion.file_url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm font-medium text-[var(--accent)] hover:underline">Download file</a>
                 </div>
               )}
             </div>
@@ -116,22 +116,22 @@ export default async function AssetReviewPage({ params }: { params: Promise<{ id
 
         {/* Comments */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-900 mb-3">
+          <h3 className="text-sm font-semibold text-ink mb-3">
             Comments on v{currentVersion?.version_num} ({(comments ?? []).length})
           </h3>
           <div className="space-y-3 mb-4">
             {(comments ?? []).length === 0 && (
-              <p className="text-xs text-gray-400">No comments yet.</p>
+              <p className="text-xs text-muted-c">No comments yet.</p>
             )}
             {(comments ?? []).map((c) => (
               <div key={c.id} className="flex gap-3">
-                <div className="w-7 h-7 rounded-full bg-gray-200 flex items-center justify-center shrink-0">
-                  <span className="text-xs font-medium text-gray-600">{c.author?.full_name?.[0]}</span>
+                <div className="w-7 h-7 rounded-full bg-surface-2 flex items-center justify-center shrink-0">
+                  <span className="text-xs font-medium text-muted-c">{c.author?.full_name?.[0]}</span>
                 </div>
                 <div className="flex-1">
-                  <p className="text-xs font-medium text-gray-900">{c.author?.full_name}</p>
-                  <p className="text-sm text-gray-700 mt-0.5">{c.body}</p>
-                  <p className="text-xs text-gray-400 mt-1">{new Date(c.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
+                  <p className="text-xs font-medium text-ink">{c.author?.full_name}</p>
+                  <p className="text-sm text-ink-soft mt-0.5">{c.body}</p>
+                  <p className="text-xs text-muted-c mt-1">{new Date(c.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
                 </div>
               </div>
             ))}
@@ -150,22 +150,22 @@ export default async function AssetReviewPage({ params }: { params: Promise<{ id
       </div>
 
       {/* Right panel */}
-      <div className="w-72 shrink-0 border-l border-gray-200 overflow-auto px-5 py-8">
+      <div className="w-72 shrink-0 border-l border-app overflow-auto px-5 py-8">
         {/* Versions */}
         <div className="mb-6">
-          <h3 className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-3">Version</h3>
+          <h3 className="text-xs font-medium text-muted-c uppercase tracking-wider mb-3">Version</h3>
           <div className="flex flex-wrap gap-2">
             {(versions ?? []).map((v) => (
               <div
                 key={v.id}
                 className={`px-2.5 py-1 rounded-lg text-xs font-medium border ${
                   v.is_current
-                    ? "bg-gray-900 text-white border-gray-900"
-                    : "bg-white text-gray-500 border-gray-200"
+                    ? "bg-gray-900 text-white border-[var(--ink)]"
+                    : "bg-surface text-muted-c border-app"
                 }`}
               >
                 v{v.version_num}
-                <span className="text-gray-400 ml-1 font-normal">
+                <span className="text-muted-c ml-1 font-normal">
                   {v.is_current ? "" : new Date(v.uploaded_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
                 </span>
               </div>
@@ -177,8 +177,8 @@ export default async function AssetReviewPage({ params }: { params: Promise<{ id
         {instance && steps.length > 0 && (
           <div className="mb-6">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xs font-medium text-gray-400 uppercase tracking-wider">Approval path</h3>
-              <span className="text-xs text-gray-400">{instance.path?.name}</span>
+              <h3 className="text-xs font-medium text-muted-c uppercase tracking-wider">Approval path</h3>
+              <span className="text-xs text-muted-c">{instance.path?.name}</span>
             </div>
             <div className="space-y-3">
               {steps.map((step: { step_order: number; reviewer_type: string }) => {
@@ -194,16 +194,16 @@ export default async function AssetReviewPage({ params }: { params: Promise<{ id
                     <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${
                       isPast ? "bg-green-500 text-white" :
                       isRejected ? "bg-red-500 text-white" :
-                      isCurrent ? "border-2 border-gray-900 text-gray-900" :
-                      "border-2 border-gray-200 text-gray-300"
+                      isCurrent ? "border-2 border-[var(--ink)] text-ink" :
+                      "border-2 border-app text-muted-c"
                     }`}>
                       {isPast ? "✓" : isRejected ? "✗" : step.step_order}
                     </div>
                     <div>
-                      <p className={`text-xs font-medium capitalize ${isCurrent ? "text-gray-900" : "text-gray-500"}`}>
+                      <p className={`text-xs font-medium capitalize ${isCurrent ? "text-ink" : "text-muted-c"}`}>
                         {step.reviewer_type}
                       </p>
-                      <p className="text-xs text-gray-400">
+                      <p className="text-xs text-muted-c">
                         {isPast ? "Approved" : isRejected ? "Changes requested" : isCurrent ? "In Review" : "Pending"}
                       </p>
                     </div>
@@ -215,7 +215,7 @@ export default async function AssetReviewPage({ params }: { params: Promise<{ id
         )}
 
         {/* Link to audit trail */}
-        <Link href={`/audit-trail?asset=${id}`} className="text-xs text-red-600 hover:underline">
+        <Link href={`/audit-trail?asset=${id}`} className="text-xs text-[var(--accent)] hover:underline">
           View audit trail →
         </Link>
       </div>

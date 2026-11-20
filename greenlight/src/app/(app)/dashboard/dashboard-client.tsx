@@ -42,20 +42,20 @@ export default function DashboardClient({ assets, role = "marketing_lead" }: { a
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="px-10 pt-10 pb-6 border-b border-zinc-100">
+      <div className="px-10 pt-10 pb-6 border-b border-app">
         <div className="flex items-end justify-between mb-6">
           <div>
-            <p className="text-xs font-medium text-zinc-400 uppercase tracking-widest mb-2">{dateLabel}</p>
-            <h1 className="text-5xl font-display text-zinc-900 leading-none">{title}</h1>
-            <p className="text-sm text-zinc-400 mt-2">{sub}</p>
+            <p className="text-xs font-medium text-muted-c uppercase tracking-widest mb-2">{dateLabel}</p>
+            <h1 className="text-5xl font-display text-ink leading-none">{title}</h1>
+            <p className="text-sm text-muted-c mt-2">{sub}</p>
           </div>
           <div className="flex items-center gap-3">
             {/* View toggle */}
-            <div className="flex items-center bg-zinc-100 rounded-lg p-1 gap-0.5">
+            <div className="flex items-center bg-surface-2 rounded-lg p-1 gap-0.5">
               <button
                 onClick={() => setView("board")}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                  view === "board" ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500 hover:text-zinc-700"
+                  view === "board" ? "bg-surface text-ink shadow-sm" : "text-muted-c hover:text-ink"
                 }`}
               >
                 <BoardIcon className="w-3.5 h-3.5" /> Board
@@ -63,7 +63,7 @@ export default function DashboardClient({ assets, role = "marketing_lead" }: { a
               <button
                 onClick={() => setView("list")}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                  view === "list" ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500 hover:text-zinc-700"
+                  view === "list" ? "bg-surface text-ink shadow-sm" : "text-muted-c hover:text-ink"
                 }`}
               >
                 <ListIcon className="w-3.5 h-3.5" /> List
@@ -91,9 +91,9 @@ export default function DashboardClient({ assets, role = "marketing_lead" }: { a
       {/* Content */}
       <div className="flex-1 overflow-auto px-10 py-6 animate-fade-in">
         {assets.length === 0 ? (
-          <div className="border border-dashed border-zinc-200 rounded-2xl py-20 text-center">
-            <p className="text-3xl font-display text-zinc-200 mb-3">Nothing here yet.</p>
-            <p className="text-sm text-zinc-400 mb-5">Submit your first asset to start the approval flow.</p>
+          <div className="border border-dashed border-app rounded-2xl py-20 text-center">
+            <p className="text-3xl font-display text-muted-c mb-3">Nothing here yet.</p>
+            <p className="text-sm text-muted-c mb-5">Submit your first asset to start the approval flow.</p>
             <Link href="/assets/new" className="btn-press inline-flex text-sm font-semibold text-white px-5 py-2.5 rounded-xl" style={{ background: "var(--accent)" }}>
               Submit asset →
             </Link>
@@ -114,12 +114,12 @@ function ListView({ assets, today, daysLeft }: {
   daysLeft: (d: string) => number;
 }) {
   return (
-    <div className="border border-zinc-200 rounded-2xl overflow-hidden">
+    <div className="border border-app rounded-2xl overflow-hidden">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-zinc-100 bg-zinc-50">
+          <tr className="border-b border-app bg-surface-2">
             {["Asset", "Stage", "Status", "Deadline"].map((h) => (
-              <th key={h} className="text-left px-5 py-3.5 text-[10px] font-bold text-zinc-400 uppercase tracking-widest">{h}</th>
+              <th key={h} className="text-left px-5 py-3.5 text-[10px] font-bold text-muted-c uppercase tracking-widest">{h}</th>
             ))}
           </tr>
         </thead>
@@ -128,27 +128,27 @@ function ListView({ assets, today, daysLeft }: {
             const days = asset.launch_date ? daysLeft(asset.launch_date) : null;
             const isAtRisk = days !== null && days <= 2 && asset.status === "in_review";
             return (
-              <tr key={asset.id} className="table-row-hover border-b border-zinc-100 last:border-0 hover:bg-zinc-50/80 transition-colors">
+              <tr key={asset.id} className="table-row-hover border-b border-app last:border-0 hover:bg-surface-2 transition-colors">
                 <td className="px-5 py-4">
                   <Link href={`/assets/${asset.id}`} className="group">
-                    <p className="font-medium text-zinc-900 group-hover:text-red-600 transition-colors">{asset.name}</p>
-                    <p className="text-xs text-zinc-400 mt-0.5">{asset.campaign?.name} · <span className="capitalize">{asset.channel}</span></p>
+                    <p className="font-medium text-ink group-hover:text-[var(--accent)] transition-colors">{asset.name}</p>
+                    <p className="text-xs text-muted-c mt-0.5">{asset.campaign?.name} · <span className="capitalize">{asset.channel}</span></p>
                   </Link>
                 </td>
                 <td className="px-5 py-4">
                   {asset.approval_instance
-                    ? <span className="text-xs font-medium text-zinc-500 tabular-nums">Step {asset.approval_instance.current_step}</span>
-                    : <span className="text-zinc-200">—</span>}
+                    ? <span className="text-xs font-medium text-muted-c tabular-nums">Step {asset.approval_instance.current_step}</span>
+                    : <span className="text-muted-c">—</span>}
                 </td>
                 <td className="px-5 py-4"><StatusChip status={asset.status} /></td>
                 <td className="px-5 py-4">
                   {days !== null && asset.launch_date ? (
-                    <span className={`text-xs font-medium tabular-nums ${isAtRisk ? "text-red-600" : "text-zinc-500"}`}>
+                    <span className={`text-xs font-medium tabular-nums ${isAtRisk ? "text-[var(--accent)]" : "text-muted-c"}`}>
                       {isAtRisk && <span className="mr-1">⚑</span>}
                       {new Date(asset.launch_date).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
-                      <span className="text-zinc-400 font-normal ml-1">{days >= 0 ? `${days}d` : "overdue"}</span>
+                      <span className="text-muted-c font-normal ml-1">{days >= 0 ? `${days}d` : "overdue"}</span>
                     </span>
-                  ) : <span className="text-zinc-200">—</span>}
+                  ) : <span className="text-muted-c">—</span>}
                 </td>
               </tr>
             );
@@ -161,17 +161,17 @@ function ListView({ assets, today, daysLeft }: {
 
 function MetricCard({ value, label, sub, accent }: { value: number; label: string; sub: string; accent: string }) {
   const colors: Record<string, { num: string; border: string; bg: string }> = {
-    orange: { num: "text-orange-600", border: "border-orange-100", bg: "bg-orange-50/60" },
-    red:    { num: "text-red-600",    border: "border-red-100",    bg: "bg-red-50/60" },
-    green:  { num: "text-green-600",  border: "border-green-100",  bg: "bg-green-50/60" },
-    zinc:   { num: "text-zinc-700",   border: "border-zinc-100",   bg: "bg-zinc-50/60" },
+    orange: { num: "text-orange-600 dark:text-orange-400", border: "border-orange-100 dark:border-orange-500/20", bg: "bg-orange-50/60 dark:bg-orange-500/10" },
+    red:    { num: "text-[var(--accent)]",                  border: "border-red-100 dark:border-red-500/20",       bg: "bg-red-50/60 dark:bg-red-500/10" },
+    green:  { num: "text-green-600 dark:text-green-400",    border: "border-green-100 dark:border-green-500/20",   bg: "bg-green-50/60 dark:bg-green-500/10" },
+    zinc:   { num: "text-ink-soft",                         border: "border-app",                                  bg: "bg-surface-2" },
   };
   const c = colors[accent] ?? colors.zinc;
   return (
     <div className={`metric-card border ${c.border} ${c.bg} rounded-2xl px-5 py-4 cursor-default animate-fade-up`}>
       <p className={`text-4xl font-display tabular-nums ${c.num} mb-1`}>{value}</p>
-      <p className="text-sm font-medium text-zinc-700">{label}</p>
-      <p className="text-xs text-zinc-400 mt-0.5">{sub}</p>
+      <p className="text-sm font-medium text-ink-soft">{label}</p>
+      <p className="text-xs text-muted-c mt-0.5">{sub}</p>
     </div>
   );
 }

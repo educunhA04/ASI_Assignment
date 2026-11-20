@@ -24,8 +24,8 @@ export default async function AssetsPage({ searchParams }: { searchParams: Promi
     <div className="px-10 py-10 max-w-5xl mx-auto animate-fade-up">
       <div className="flex items-end justify-between mb-8">
         <div>
-          <p className="text-xs font-medium text-zinc-400 uppercase tracking-widest mb-2">Review</p>
-          <h1 className="text-5xl font-display text-zinc-900 leading-none">Asset review</h1>
+          <p className="text-xs font-medium text-muted-c uppercase tracking-widest mb-2">Review</p>
+          <h1 className="text-5xl font-display text-ink leading-none">Asset review</h1>
         </div>
         <Link href="/assets/new" className="btn-press inline-flex items-center gap-1.5 text-sm font-semibold text-white px-4 py-2.5 rounded-xl transition-colors" style={{ background: "var(--accent)" }}>
           + Submit asset

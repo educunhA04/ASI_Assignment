@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
+import ThemeToggle from "@/components/ui/theme-toggle";
+import GreenlightMark from "@/components/ui/greenlight-mark";
 import type { User, Campaign, UserRole } from "@/types";
 
 interface SidebarProps {
@@ -37,9 +39,7 @@ export default function Sidebar({ user, campaigns, pendingCount = 0 }: SidebarPr
       {/* Logo */}
       <div className="px-5 pt-6 pb-5">
         <div className="flex items-center gap-2.5">
-          <div className="w-5 h-5 rounded-full bg-green-500 flex items-center justify-center shrink-0">
-            <div className="w-2 h-2 rounded-full bg-white" />
-          </div>
+          <GreenlightMark size={20} className="shrink-0" />
           <span className="text-sm font-semibold text-white tracking-tight">Greenlight</span>
         </div>
       </div>
@@ -102,7 +102,8 @@ export default function Sidebar({ user, campaigns, pendingCount = 0 }: SidebarPr
               <p className="text-xs font-medium text-zinc-300 truncate">{user.full_name}</p>
               <p className="text-[10px] text-zinc-600 truncate capitalize">{user.role.replace("_", " ")}</p>
             </div>
-            <button onClick={handleSignOut} className="text-zinc-600 hover:text-zinc-400 transition-colors" title="Sign out">
+            <ThemeToggle className="w-7 h-7 text-zinc-500 hover:text-zinc-200 hover:bg-white/5" />
+            <button onClick={handleSignOut} className="w-7 h-7 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-200 hover:bg-white/5 transition-colors" title="Sign out">
               <SignOutIcon className="w-3.5 h-3.5" />
             </button>
           </div>

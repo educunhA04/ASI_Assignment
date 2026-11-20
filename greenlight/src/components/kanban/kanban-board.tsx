@@ -41,10 +41,10 @@ interface Column {
 }
 
 const COLUMNS: Column[] = [
-  { id: "draft",    label: "Draft",             status: ["draft"],             color: "border-zinc-200",   dot: "bg-zinc-300",   headerBg: "bg-zinc-50" },
-  { id: "review",   label: "In Review",         status: ["in_review"],         color: "border-orange-200", dot: "bg-orange-400", headerBg: "bg-orange-50" },
-  { id: "blocked",  label: "Changes Requested", status: ["changes_requested"], color: "border-red-200",    dot: "bg-red-500",    headerBg: "bg-red-50" },
-  { id: "approved", label: "Approved",          status: ["approved"],          color: "border-green-200",  dot: "bg-green-500",  headerBg: "bg-green-50" },
+  { id: "draft",    label: "Draft",             status: ["draft"],             color: "border-app",                           dot: "bg-zinc-400",   headerBg: "bg-surface-2" },
+  { id: "review",   label: "In Review",         status: ["in_review"],         color: "border-orange-200 dark:border-orange-500/25", dot: "bg-orange-400", headerBg: "bg-orange-50 dark:bg-orange-500/10" },
+  { id: "blocked",  label: "Changes Requested", status: ["changes_requested"], color: "border-red-200 dark:border-red-500/25",       dot: "bg-red-500",    headerBg: "bg-red-50 dark:bg-red-500/10" },
+  { id: "approved", label: "Approved",          status: ["approved"],          color: "border-green-200 dark:border-green-500/25",   dot: "bg-green-500",  headerBg: "bg-green-50 dark:bg-green-500/10" },
 ];
 
 export default function KanbanBoard({ assets: initialAssets }: { assets: AssetCard[] }) {
@@ -106,9 +106,9 @@ export default function KanbanBoard({ assets: initialAssets }: { assets: AssetCa
               <div className={`${col.headerBg} px-4 py-3 border-b ${col.color} flex items-center justify-between`}>
                 <div className="flex items-center gap-2">
                   <span className={`w-2 h-2 rounded-full ${col.dot}`} />
-                  <span className="text-xs font-bold text-zinc-700 uppercase tracking-widest">{col.label}</span>
+                  <span className="text-xs font-bold text-ink-soft uppercase tracking-widest">{col.label}</span>
                 </div>
-                <span className="text-xs font-semibold text-zinc-400 tabular-nums">{cards.length}</span>
+                <span className="text-xs font-semibold text-muted-c tabular-nums">{cards.length}</span>
               </div>
 
               {/* Cards */}
@@ -119,8 +119,8 @@ export default function KanbanBoard({ assets: initialAssets }: { assets: AssetCa
                   ))}
                 </SortableContext>
                 {cards.length === 0 && (
-                  <div className="flex items-center justify-center h-20 rounded-xl border border-dashed border-zinc-100">
-                    <span className="text-xs text-zinc-300">Empty</span>
+                  <div className="flex items-center justify-center h-20 rounded-xl border border-dashed border-app">
+                    <span className="text-xs text-muted-c">Empty</span>
                   </div>
                 )}
               </div>
@@ -158,7 +158,7 @@ function CardContent({ card, today, isDragging = false }: { card: AssetCard; tod
   const steps = card.approval_instance?.current_step;
 
   return (
-    <div className={`bg-white rounded-xl border border-zinc-100 p-3.5 cursor-grab select-none transition-shadow ${
+    <div className={`bg-surface rounded-xl border border-app p-3.5 cursor-grab select-none transition-shadow ${
       isDragging ? "shadow-2xl rotate-1 scale-105 cursor-grabbing" : "hover:shadow-md hover:-translate-y-0.5 transition-transform"
     }`} style={{ transition: "box-shadow 0.15s ease, transform 0.15s ease" }}>
       <Link
@@ -167,17 +167,17 @@ function CardContent({ card, today, isDragging = false }: { card: AssetCard; tod
         className="block"
         draggable={false}
       >
-        <p className="text-xs font-semibold text-zinc-900 leading-snug mb-2 hover:text-red-600 transition-colors">
+        <p className="text-xs font-semibold text-ink leading-snug mb-2 hover:text-[var(--accent)] transition-colors">
           {card.name}
         </p>
       </Link>
 
       <div className="flex items-center gap-1.5 mb-3">
-        <span className="text-[10px] font-medium text-zinc-400 bg-zinc-50 border border-zinc-100 px-1.5 py-0.5 rounded-md capitalize">
+        <span className="text-[10px] font-medium text-muted-c bg-surface-2 border border-app px-1.5 py-0.5 rounded-md capitalize">
           {card.channel}
         </span>
         {card.campaign && (
-          <span className="text-[10px] text-zinc-400 truncate">{card.campaign.name}</span>
+          <span className="text-[10px] text-muted-c truncate">{card.campaign.name}</span>
         )}
       </div>
 
@@ -188,7 +188,7 @@ function CardContent({ card, today, isDragging = false }: { card: AssetCard; tod
             <div key={s} className={`h-1 flex-1 rounded-full transition-colors ${
               s < steps ? "bg-green-400" :
               s === steps ? "bg-orange-400" :
-              "bg-zinc-100"
+              "bg-surface-2"
             }`} />
           ))}
         </div>
@@ -197,13 +197,13 @@ function CardContent({ card, today, isDragging = false }: { card: AssetCard; tod
       {/* Footer */}
       <div className="flex items-center justify-between">
         {days !== null ? (
-          <span className={`text-[10px] font-semibold tabular-nums ${isAtRisk ? "text-red-600" : "text-zinc-400"}`}>
+          <span className={`text-[10px] font-semibold tabular-nums ${isAtRisk ? "text-[var(--accent)]" : "text-muted-c"}`}>
             {isAtRisk && "⚑ "}
             {card.launch_date && new Date(card.launch_date).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
           </span>
         ) : <span />}
         {isAtRisk && (
-          <span className="text-[10px] font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded-md">At risk</span>
+          <span className="text-[10px] font-bold text-[var(--accent)] bg-red-50 px-1.5 py-0.5 rounded-md">At risk</span>
         )}
       </div>
     </div>

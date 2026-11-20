@@ -50,9 +50,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div className="flex h-full" style={{ background: "#0a0a0a" }}>
+    <div className="flex h-full bg-app">
       <Sidebar user={profile} campaigns={campaigns ?? []} pendingCount={pendingCount} />
-      <main className="flex-1 overflow-auto bg-white min-h-full">
+      <main className="flex-1 overflow-auto bg-app min-h-full">
         {children}
       </main>
     </div>

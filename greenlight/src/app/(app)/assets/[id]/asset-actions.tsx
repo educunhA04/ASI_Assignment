@@ -74,13 +74,13 @@ export default function AssetActions({
 
   return (
     <div className="space-y-3">
-      {error && <p className="text-sm text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
+      {error && <p className="text-sm text-[var(--accent)] bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
 
       <textarea
         value={comment}
         onChange={(e) => setComment(e.target.value)}
         placeholder={isCurrentReviewer ? "Add a comment (required for changes requested)…" : "Add a comment…"}
-        className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 resize-none"
+        className="w-full px-3 py-2.5 text-sm border border-app rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent)] resize-none"
         rows={3}
       />
 
@@ -96,7 +96,7 @@ export default function AssetActions({
           <button
             onClick={handleRequestChanges}
             disabled={loading !== null}
-            className="flex-1 border border-red-600 text-red-600 hover:bg-red-50 disabled:opacity-60 text-sm font-medium py-2.5 rounded-lg transition-colors"
+            className="flex-1 border border-red-600 text-[var(--accent)] hover:bg-red-50 disabled:opacity-60 text-sm font-medium py-2.5 rounded-lg transition-colors"
           >
             {loading === "reject" ? "Sending…" : "Request changes"}
           </button>
@@ -107,7 +107,7 @@ export default function AssetActions({
         <button
           onClick={handleComment}
           disabled={loading !== null || !comment.trim()}
-          className="w-full border border-gray-300 hover:bg-gray-50 disabled:opacity-50 text-gray-700 text-sm font-medium py-2.5 rounded-lg transition-colors"
+          className="w-full border border-app hover:bg-surface-2 disabled:opacity-50 text-ink-soft text-sm font-medium py-2.5 rounded-lg transition-colors"
         >
           {loading === "comment" ? "Posting…" : "Post comment"}
         </button>
@@ -115,9 +115,9 @@ export default function AssetActions({
 
       {canUploadVersion && (
         <div>
-          <label className="flex items-center justify-center w-full border-2 border-dashed border-gray-300 rounded-lg p-4 cursor-pointer hover:border-gray-400 transition-colors">
+          <label className="flex items-center justify-center w-full border-2 border-dashed border-app rounded-lg p-4 cursor-pointer hover:border-[var(--border-strong)] transition-colors">
             <input type="file" className="sr-only" onChange={handleNewVersion} disabled={loading !== null} />
-            <span className="text-sm text-gray-500">
+            <span className="text-sm text-muted-c">
               {loading === "version" ? "Uploading…" : fileName ?? "Upload new version"}
             </span>
           </label>

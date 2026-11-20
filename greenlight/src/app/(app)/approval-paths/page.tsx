@@ -27,17 +27,17 @@ export default async function ApprovalPathsPage() {
     <div className="px-10 py-10 max-w-5xl mx-auto animate-fade-up">
       <div className="flex items-end justify-between mb-10">
         <div>
-          <p className="text-xs font-medium text-zinc-400 uppercase tracking-widest mb-2">Configuration</p>
-          <h1 className="text-5xl font-display text-zinc-900 leading-none">Approval paths</h1>
-          <p className="text-sm text-zinc-400 mt-2">Templates that define who reviews assets, in what order, and when.</p>
+          <p className="text-xs font-medium text-muted-c uppercase tracking-widest mb-2">Configuration</p>
+          <h1 className="text-5xl font-display text-ink leading-none">Approval paths</h1>
+          <p className="text-sm text-muted-c mt-2">Templates that define who reviews assets, in what order, and when.</p>
         </div>
         <NewPathForm />
       </div>
 
       {(paths ?? []).length === 0 ? (
-        <div className="border border-dashed border-zinc-200 rounded-2xl py-20 text-center">
-          <p className="text-3xl font-display text-zinc-200 mb-3">No paths yet.</p>
-          <p className="text-sm text-zinc-400">Create at least one approval path before submitting assets.</p>
+        <div className="border border-dashed border-app rounded-2xl py-20 text-center">
+          <p className="text-3xl font-display text-muted-c mb-3">No paths yet.</p>
+          <p className="text-sm text-muted-c">Create at least one approval path before submitting assets.</p>
         </div>
       ) : (
         <div className="space-y-5 stagger">

@@ -49,6 +49,7 @@
 <link rel="modulepreload" href="assets/moments/moments.js">
 <link rel="modulepreload" href="assets/moments/lib.js">
 <link rel="modulepreload" href="assets/moments/word-highlight/moment.js">
+<link rel="modulepreload" href="assets/moments/pinned-chapters/moment.js">
 <!-- page CSS: only the Greenlight product windows and the approval pipeline, the one --p-h, and the hero fit -->
 <style>
   /* product window mock, used in the hero and the flow section */
@@ -93,6 +94,43 @@
     border-top:1.5px solid color-mix(in srgb, var(--p-ink) 30%, transparent);
     border-right:1.5px solid color-mix(in srgb, var(--p-ink) 30%, transparent); transform:rotate(45deg); }
   .glp__line--ship { background:linear-gradient(90deg, color-mix(in srgb, var(--p-ink) 16%, transparent), #1f9d55); }
+  /* pinned-chapters: the flow step mock inside the shared frame */
+  .mo-pc__visual .glw, .mo-pc__visuals .glw { height:100%; }
+  /* phone: compact the step mock (drop the wide stepper that can't fit 320px),
+     keeping the asset, its status and the note, so the section fills one clean screen */
+  @media (max-width: 639px) {
+    #how .mo-pc__visuals { display: none !important; }
+    #how .gstep { display: none !important; }
+    #how .glw__body { padding: 16px !important; }
+    #how .gms { gap: 12px; }
+  }
+  .gms { display:flex; flex-direction:column; gap:16px; height:100%; }
+  .gms__top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .gms__name { font:600 14px/1.3 var(--font-text); color:var(--p-ink); }
+  .gms__chip { display:inline-flex; align-items:center; gap:6px; font:600 11px/1 var(--font-text);
+    padding:5px 9px; border-radius:999px; }
+  .gms__chip--rev { color:#f59e0b; background:color-mix(in srgb,#f59e0b 14%,transparent); }
+  .gms__chip--ok  { color:#1f9d55; background:color-mix(in srgb,#1f9d55 16%,transparent); }
+  .gms__chip i { width:6px; height:6px; border-radius:50%; background:currentColor; }
+  /* stepper */
+  .gstep { display:flex; align-items:flex-start; gap:0; }
+  .gstep__node { display:flex; flex-direction:column; align-items:center; gap:8px; flex:none; width:68px; }
+  .gstep__disc { width:34px; height:34px; border-radius:50%; display:grid; place-items:center;
+    font:600 12px/1 var(--font-text); }
+  .gstep__disc--done { background:#15803d; color:#fff; }
+  .gstep__disc--now  { background:transparent; color:var(--p-ink);
+    box-shadow:inset 0 0 0 2px var(--p-accent); }
+  .gstep__disc--wait { background:transparent; color:var(--p-muted);
+    box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--p-ink) 22%,transparent); }
+  .gstep__lab { font:600 10px/1.2 var(--font-text); text-align:center; }
+  .gstep__lab--now { color:var(--p-ink); } .gstep__lab--done { color:#1f9d55; }
+  .gstep__lab--wait { color:var(--p-muted); }
+  .gstep__line { flex:1; height:2px; margin-top:16px; min-width:16px;
+    background:color-mix(in srgb,var(--p-ink) 16%,transparent); }
+  .gstep__line--done { background:#1f9d55; }
+  .gms__note { font:400 12px/1.5 var(--font-text); color:var(--p-muted);
+    border-left:2px solid var(--p-accent); padding-left:12px; margin-top:auto; }
+  .gms__note b { color:var(--p-ink); font-weight:600; }
   /* feature icon tile: a visual inside the card, above its title */
   #reviews .card { display:flex; flex-direction:column; }
   .rv__ico { width:48px; height:48px; border-radius:12px; display:grid; place-items:center; margin-bottom:16px;
@@ -124,7 +162,7 @@
 <header class="nav nav--centre">
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">Skip to content</a>
-    <a class="nav__logo" href="#top"><span class="mark" data-mark="stack" aria-hidden="true"></span>Greenlight</a>
+    <a class="nav__logo" href="#top"><svg class="gl-mark" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="display:inline-block;vertical-align:-0.22em;margin-right:2px"><rect x="2" y="2.5" width="20" height="5.5" rx="2.75" fill="#ff4d3d"/><rect x="2" y="9.25" width="14" height="5.5" rx="2.75" fill="#ff4d3d"/><rect x="2" y="16" width="8" height="5.5" rx="2.75" fill="#22c55e"/></svg>Greenlight</a>
     <nav class="nav__links" aria-label="Main">
       <div class="nav__item"><a class="nav__link" href="#flow">Flow</a></div>
       <div class="nav__item"><a class="nav__link" href="#reviews">Reviews</a></div>
@@ -214,6 +252,90 @@
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS: pinned-chapters — the flow steps open one at a time as you scroll -->
+  <section class="section" id="how" style="--h: 2" data-moment="pinned-chapters" aria-labelledby="how-h">
+    <div class="wrap mo-pc__grid">
+      <div class="mo-pc__text">
+        <h2 id="how-h">The approval flow, step by step</h2>
+        <ol class="mo-pc__steps">
+          <li class="mo-pc__step">
+            <h3>Submit and route the asset</h3>
+            <p>A creator submits the asset under its campaign and channel. Greenlight reads it, spots the price claim, and sends it down the Legal path on its own.</p>
+            <figure class="mo-pc__visual">
+              <div class="glw">
+                <div class="glw__bar"><span class="glw__dot glw__dot--g"></span><span class="glw__dot"></span><span class="glw__dot"></span><span class="glw__name">New asset — Black Friday 2026</span></div>
+                <div class="glw__body" style="padding:22px">
+                  <div class="gms">
+                    <div class="gms__top"><span class="gms__name">BF_Hero_Instagram_v3</span><span class="gms__chip gms__chip--rev"><i></i>In Review</span></div>
+                    <div class="gstep">
+                      <div class="gstep__node"><div class="gstep__disc gstep__disc--done">✓</div><span class="gstep__lab gstep__lab--done">Submit</span></div>
+                      <div class="gstep__line gstep__line--done"></div>
+                      <div class="gstep__node"><div class="gstep__disc gstep__disc--now">B</div><span class="gstep__lab gstep__lab--now">Brand</span></div>
+                      <div class="gstep__line"></div>
+                      <div class="gstep__node"><div class="gstep__disc gstep__disc--wait">L</div><span class="gstep__lab gstep__lab--wait">Legal</span></div>
+                      <div class="gstep__line"></div>
+                      <div class="gstep__node"><div class="gstep__disc gstep__disc--wait">E</div><span class="gstep__lab gstep__lab--wait">Exec</span></div>
+                    </div>
+                    <p class="gms__note">Price claim detected — <b>routed through Legal</b> automatically.</p>
+                  </div>
+                </div>
+              </div>
+            </figure>
+          </li>
+          <li class="mo-pc__step">
+            <h3>Reviewers approve the version</h3>
+            <p>Each reviewer approves or requests changes with a comment pinned to the asset. Only the latest version can be actioned, so the wrong draft never ships.</p>
+            <figure class="mo-pc__visual">
+              <div class="glw">
+                <div class="glw__bar"><span class="glw__dot glw__dot--g"></span><span class="glw__dot"></span><span class="glw__dot"></span><span class="glw__name">Asset review — Legal</span></div>
+                <div class="glw__body" style="padding:22px">
+                  <div class="gms">
+                    <div class="gms__top"><span class="gms__name">BF_Hero_Instagram_v3</span><span class="gms__chip gms__chip--rev"><i></i>In Review</span></div>
+                    <div class="gstep">
+                      <div class="gstep__node"><div class="gstep__disc gstep__disc--done">✓</div><span class="gstep__lab gstep__lab--done">Submit</span></div>
+                      <div class="gstep__line gstep__line--done"></div>
+                      <div class="gstep__node"><div class="gstep__disc gstep__disc--done">✓</div><span class="gstep__lab gstep__lab--done">Brand</span></div>
+                      <div class="gstep__line gstep__line--done"></div>
+                      <div class="gstep__node"><div class="gstep__disc gstep__disc--now">L</div><span class="gstep__lab gstep__lab--now">Legal</span></div>
+                      <div class="gstep__line"></div>
+                      <div class="gstep__node"><div class="gstep__disc gstep__disc--wait">E</div><span class="gstep__lab gstep__lab--wait">Exec</span></div>
+                    </div>
+                    <p class="gms__note"><b>Priya Shah · Legal:</b> disclaimer added, claims verified. Approved on v3.</p>
+                  </div>
+                </div>
+              </div>
+            </figure>
+          </li>
+          <li class="mo-pc__step">
+            <h3>Cleared to ship, on record</h3>
+            <p>The final sign-off clears the asset. Every decision is written to the audit trail — who approved which version, and when — and it cannot be edited.</p>
+            <figure class="mo-pc__visual">
+              <div class="glw">
+                <div class="glw__bar"><span class="glw__dot glw__dot--g"></span><span class="glw__dot"></span><span class="glw__dot"></span><span class="glw__name">Audit trail — cleared</span></div>
+                <div class="glw__body" style="padding:22px">
+                  <div class="gms">
+                    <div class="gms__top"><span class="gms__name">BF_Hero_Instagram_v3</span><span class="gms__chip gms__chip--ok"><i></i>Approved</span></div>
+                    <div class="gstep">
+                      <div class="gstep__node"><div class="gstep__disc gstep__disc--done">✓</div><span class="gstep__lab gstep__lab--done">Submit</span></div>
+                      <div class="gstep__line gstep__line--done"></div>
+                      <div class="gstep__node"><div class="gstep__disc gstep__disc--done">✓</div><span class="gstep__lab gstep__lab--done">Brand</span></div>
+                      <div class="gstep__line gstep__line--done"></div>
+                      <div class="gstep__node"><div class="gstep__disc gstep__disc--done">✓</div><span class="gstep__lab gstep__lab--done">Legal</span></div>
+                      <div class="gstep__line gstep__line--done"></div>
+                      <div class="gstep__node"><div class="gstep__disc gstep__disc--done">✓</div><span class="gstep__lab gstep__lab--done">Exec</span></div>
+                    </div>
+                    <p class="gms__note"><b>Cleared to ship</b> · logged to the audit trail, Oct 9 at 09:18.</p>
+                  </div>
+                </div>
+              </div>
+            </figure>
+          </li>
+        </ol>
+      </div>
+      <div class="mo-pc__visuals frame"></div>
     </div>
   </section>
 
@@ -319,7 +441,7 @@
     <div class="closing__links">
       <div class="grid">
         <div class="span-4 stack-4">
-          <a class="nav__logo" href="#top"><span class="mark" data-mark="stack" aria-hidden="true"></span>Greenlight</a>
+          <a class="nav__logo" href="#top"><svg class="gl-mark" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="display:inline-block;vertical-align:-0.22em;margin-right:2px"><rect x="2" y="2.5" width="20" height="5.5" rx="2.75" fill="#ff4d3d"/><rect x="2" y="9.25" width="14" height="5.5" rx="2.75" fill="#ff4d3d"/><rect x="2" y="16" width="8" height="5.5" rx="2.75" fill="#22c55e"/></svg>Greenlight</a>
           <p class="footer__lede">The approval hub for retail marketing. One living version, one clear path to cleared to ship.</p>
         </div>
         <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#flow">The board</a></li><li><a href="#reviews">Reviews</a></li><li><a href="#paths">Approval paths</a></li></ul></div>

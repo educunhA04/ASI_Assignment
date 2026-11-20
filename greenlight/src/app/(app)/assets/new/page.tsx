@@ -22,8 +22,8 @@ export default async function NewAssetPage({ searchParams }: { searchParams: Pro
   return (
     <div className="px-8 py-8 max-w-2xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">Submit asset</h1>
-        <p className="text-sm text-gray-500 mt-1">Submit a new asset for review and approval.</p>
+        <h1 className="text-2xl font-bold text-ink">Submit asset</h1>
+        <p className="text-sm text-muted-c mt-1">Submit a new asset for review and approval.</p>
       </div>
       <NewAssetForm
         campaigns={campaigns ?? []}
