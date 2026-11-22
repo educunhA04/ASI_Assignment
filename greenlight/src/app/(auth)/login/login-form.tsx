@@ -27,7 +27,7 @@ export default function LoginForm() {
           required
           autoComplete="email"
           className="input-field w-full px-4 py-3 text-sm bg-surface border border-app rounded-xl text-ink"
-          placeholder="you@greenlight.com"
+          placeholder="you@example.com"
         />
       </div>
       <div>

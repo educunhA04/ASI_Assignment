@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
 const PASSWORD = "greenlight123";
-const ADMIN = "lead@greenlight.com";
+const ADMIN = "lead@example.com";
 
 async function login(page: Page, email: string, password = PASSWORD) {
   await page.goto("/login");
@@ -22,7 +22,7 @@ test("admin creates invite, new user joins and lands on /pending, admin assigns 
   browser,
 }) => {
   const ts = Date.now();
-  const uniqueEmail = `e2e${ts}@greenlight.com`;
+  const uniqueEmail = `e2e${ts}@example.com`;
   const uniqueName = `E2E User ${ts}`;
 
   // --- Step 1: Admin logs in ---

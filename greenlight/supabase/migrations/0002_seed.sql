@@ -14,7 +14,7 @@ insert into auth.users (
   (
     'aaaaaaaa-0000-0000-0000-000000000001',
     '00000000-0000-0000-0000-000000000000',
-    'jane@greenlight.com',
+    'jane@example.com',
     crypt('greenlight123', gen_salt('bf')),
     now(), now(), now(),
     '{"provider":"email","providers":["email"]}', '{}',
@@ -23,7 +23,7 @@ insert into auth.users (
   (
     'aaaaaaaa-0000-0000-0000-000000000002',
     '00000000-0000-0000-0000-000000000000',
-    'priya@greenlight.com',
+    'priya@example.com',
     crypt('greenlight123', gen_salt('bf')),
     now(), now(), now(),
     '{"provider":"email","providers":["email"]}', '{}',
@@ -32,7 +32,7 @@ insert into auth.users (
   (
     'aaaaaaaa-0000-0000-0000-000000000003',
     '00000000-0000-0000-0000-000000000000',
-    'david@greenlight.com',
+    'david@example.com',
     crypt('greenlight123', gen_salt('bf')),
     now(), now(), now(),
     '{"provider":"email","providers":["email"]}', '{}',
@@ -41,7 +41,7 @@ insert into auth.users (
   (
     'aaaaaaaa-0000-0000-0000-000000000004',
     '00000000-0000-0000-0000-000000000000',
-    'marco@greenlight.com',
+    'marco@example.com',
     crypt('greenlight123', gen_salt('bf')),
     now(), now(), now(),
     '{"provider":"email","providers":["email"]}', '{}',
@@ -55,10 +55,10 @@ on conflict (id) do nothing;
 -- Eduardo is already in public.users (marketing_lead)
 -- Now add the rest:
 insert into public.users (id, full_name, email, role, reviewer_type) values
-  ('aaaaaaaa-0000-0000-0000-000000000001', 'Jane Morales',  'jane@greenlight.com',  'reviewer', 'brand'),
-  ('aaaaaaaa-0000-0000-0000-000000000002', 'Priya Shah',    'priya@greenlight.com', 'reviewer', 'legal'),
-  ('aaaaaaaa-0000-0000-0000-000000000003', 'David Okafor',  'david@greenlight.com', 'reviewer', 'exec'),
-  ('aaaaaaaa-0000-0000-0000-000000000004', 'Marco Ruiz',    'marco@greenlight.com', 'creator',  null)
+  ('aaaaaaaa-0000-0000-0000-000000000001', 'Jane Morales',  'jane@example.com',  'reviewer', 'brand'),
+  ('aaaaaaaa-0000-0000-0000-000000000002', 'Priya Shah',    'priya@example.com', 'reviewer', 'legal'),
+  ('aaaaaaaa-0000-0000-0000-000000000003', 'David Okafor',  'david@example.com', 'reviewer', 'exec'),
+  ('aaaaaaaa-0000-0000-0000-000000000004', 'Marco Ruiz',    'marco@example.com', 'creator',  null)
 on conflict (id) do nothing;
 
 -- ─────────────────────────────────────────

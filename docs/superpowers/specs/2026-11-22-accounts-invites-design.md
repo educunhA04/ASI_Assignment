@@ -12,7 +12,7 @@ change their password. Fictitious emails must work with no email verification.
 
 "Admin" maps onto the existing **`marketing_lead`** role (the product's
 "conductor") — we do not add a separate admin role. A working admin already
-exists (`lead@greenlight.com` / `greenlight123`, a `marketing_lead`), so
+exists (`lead@example.com` / `greenlight123`, a `marketing_lead`), so
 bootstrap is not a problem: that account creates the first invites.
 
 ## Goals

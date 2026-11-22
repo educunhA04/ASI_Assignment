@@ -10,8 +10,8 @@ import { test, expect, type Page } from "@playwright/test";
  */
 
 const PASSWORD = "greenlight123";
-const CREATOR = "marco@greenlight.com";
-const REVIEWER = "jane@greenlight.com"; // brand reviewer = first step of the standard path
+const CREATOR = "marco@example.com";
+const REVIEWER = "jane@example.com"; // brand reviewer = first step of the standard path
 
 // 1x1 transparent PNG, enough to satisfy the required file upload.
 const PNG_1x1 = Buffer.from(

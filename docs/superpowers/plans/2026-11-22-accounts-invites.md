@@ -201,9 +201,9 @@ test("invalid invite token shows an error state, not a form", async ({ page }) =
 - Modify: `greenlight/tests/e2e/invite-flow.spec.ts` (add the happy path next to the Task 4 invalid-token test)
 
 **Interfaces:**
-- Consumes: the running app (Playwright `webServer`), the lead `lead@greenlight.com` / `greenlight123`.
+- Consumes: the running app (Playwright `webServer`), the lead `lead@example.com` / `greenlight123`.
 
-- [ ] **Step 1: Write the happy-path test.** As the lead: log in, go to `/team`, create an invite with **no preset role**, read the copyable link. Open it in a fresh context, register a unique `e2e+<ts>@greenlight.com` with a password. Assert the new user lands on `/pending`. Back as the lead, assign that user the `creator` role. Reload as the new user → `/dashboard` is now reachable (no `/pending`). Use unique emails per run so reruns don't collide.
+- [ ] **Step 1: Write the happy-path test.** As the lead: log in, go to `/team`, create an invite with **no preset role**, read the copyable link. Open it in a fresh context, register a unique `e2e+<ts>@example.com` with a password. Assert the new user lands on `/pending`. Back as the lead, assign that user the `creator` role. Reload as the new user → `/dashboard` is now reachable (no `/pending`). Use unique emails per run so reruns don't collide.
 ```ts
 // key assertions
 await expect(newUserPage).toHaveURL(/\/pending/);

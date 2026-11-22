@@ -2,19 +2,19 @@
 -- Run after 0002_seed.sql
 
 -- Update emails in auth.users
-update auth.users set email = 'jane@greenlight.com'  where id = 'aaaaaaaa-0000-0000-0000-000000000001';
-update auth.users set email = 'priya@greenlight.com' where id = 'aaaaaaaa-0000-0000-0000-000000000002';
-update auth.users set email = 'david@greenlight.com' where id = 'aaaaaaaa-0000-0000-0000-000000000003';
-update auth.users set email = 'marco@greenlight.com' where id = 'aaaaaaaa-0000-0000-0000-000000000004';
+update auth.users set email = 'jane@example.com'  where id = 'aaaaaaaa-0000-0000-0000-000000000001';
+update auth.users set email = 'priya@example.com' where id = 'aaaaaaaa-0000-0000-0000-000000000002';
+update auth.users set email = 'david@example.com' where id = 'aaaaaaaa-0000-0000-0000-000000000003';
+update auth.users set email = 'marco@example.com' where id = 'aaaaaaaa-0000-0000-0000-000000000004';
 
 -- Update emails in public.users
-update public.users set email = 'jane@greenlight.com'  where id = 'aaaaaaaa-0000-0000-0000-000000000001';
-update public.users set email = 'priya@greenlight.com' where id = 'aaaaaaaa-0000-0000-0000-000000000002';
-update public.users set email = 'david@greenlight.com' where id = 'aaaaaaaa-0000-0000-0000-000000000003';
-update public.users set email = 'marco@greenlight.com' where id = 'aaaaaaaa-0000-0000-0000-000000000004';
+update public.users set email = 'jane@example.com'  where id = 'aaaaaaaa-0000-0000-0000-000000000001';
+update public.users set email = 'priya@example.com' where id = 'aaaaaaaa-0000-0000-0000-000000000002';
+update public.users set email = 'david@example.com' where id = 'aaaaaaaa-0000-0000-0000-000000000003';
+update public.users set email = 'marco@example.com' where id = 'aaaaaaaa-0000-0000-0000-000000000004';
 
 -- Update Eduardo's email too if needed
-update public.users set email = 'eduardo@greenlight.com'
+update public.users set email = 'eduardo@example.com'
   where id = '01d90255-1e87-47c5-9438-2068836f4cb4';
 
 -- ─────────────────────────────────────────
