@@ -34,7 +34,7 @@ export default function Sidebar({ user, campaigns, pendingCount = 0 }: SidebarPr
     router.push("/login");
   }
 
-  const visibleNav = NAV.filter(({ roles }) => !user?.role || roles.includes(user.role as UserRole));
+  const visibleNav = NAV.filter(({ roles }) => user?.role ? roles.includes(user.role as UserRole) : false);
 
   return (
     <aside className="w-56 shrink-0 flex flex-col h-full" style={{ background: "var(--sidebar-bg)" }}>

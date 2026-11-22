@@ -13,7 +13,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     .eq("id", user.id)
     .single();
 
-  if (profile?.role === "unassigned") redirect("/pending");
+  if (!profile || profile.role === "unassigned") redirect("/pending");
 
   const { data: campaigns } = await supabase
     .from("campaigns")

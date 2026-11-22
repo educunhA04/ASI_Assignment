@@ -25,7 +25,7 @@ export async function changePasswordAction(formData: FormData): Promise<{ error?
   if (!user) return { error: "Not authenticated" };
 
   const password = formData.get("password") as string;
-  if (password.length < 6) return { error: "Password must be at least 6 characters" };
+  if (!password || password.length < 6) return { error: "Password must be at least 6 characters" };
 
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: error.message };
