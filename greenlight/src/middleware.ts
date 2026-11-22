@@ -40,7 +40,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL("/landing/index.html", request.url));
   }
 
-  if (!user && !pathname.startsWith("/login") && !isLanding) {
+  if (!user && !pathname.startsWith("/login") && !pathname.startsWith("/join") && !isLanding) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
