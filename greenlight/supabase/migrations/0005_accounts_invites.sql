@@ -46,10 +46,12 @@ create or replace function public.get_invite(p_invite_id uuid)
 returns table(valid boolean, role text, reviewer_type text, label text)
 language plpgsql security definer set search_path = public, pg_temp as $$
 begin
+  -- Only surface a live invite; a revoked or missing one yields valid=false
+  -- with no role leaked.
   return query
-    select (i.revoked = false), i.role, i.reviewer_type, i.label
+    select true, i.role, i.reviewer_type, i.label
     from public.invites i
-    where i.id = p_invite_id;
+    where i.id = p_invite_id and i.revoked = false;
   if not found then
     return query select false, null::text, null::text, null::text;
   end if;
@@ -109,6 +111,9 @@ language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   if not exists (select 1 from public.users where id = auth.uid() and role = 'marketing_lead') then
     raise exception 'not authorized';
+  end if;
+  if p_role not in ('marketing_lead', 'reviewer', 'creator', 'unassigned') then
+    raise exception 'invalid role';
   end if;
   update public.users
     set role = p_role, reviewer_type = p_reviewer_type
