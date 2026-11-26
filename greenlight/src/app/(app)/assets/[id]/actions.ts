@@ -1,38 +1,44 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { advanceApproval } from "@/lib/approval-engine";
+import { advanceApproval, assertReviewerCanDecide } from "@/lib/approval-engine";
 import { revalidatePath } from "next/cache";
 
 export async function approveStepAction(
-  assetId: string, instanceId: string, stepOrder: number,
+  assetId: string, instanceId: string, _stepOrder: number,
   versionId: string, comment: string | null
 ) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Not authenticated" };
 
-  const { data: profile } = await supabase.from("users").select("role").eq("id", user.id).single();
+  const { data: profile } = await supabase.from("users").select("role, reviewer_type").eq("id", user.id).single();
   if (profile?.role !== "reviewer") return { error: "Only reviewers can approve steps" };
 
-  const result = await advanceApproval(supabase, assetId, instanceId, stepOrder, versionId, user.id, "approved", comment);
+  const auth = await assertReviewerCanDecide(supabase, instanceId, profile.reviewer_type);
+  if (!auth.ok) return { error: auth.reason };
+
+  const result = await advanceApproval(supabase, assetId, instanceId, auth.currentStep, versionId, user.id, "approved", comment);
   revalidatePath(`/assets/${assetId}`);
   revalidatePath("/dashboard");
   return result;
 }
 
 export async function requestChangesAction(
-  assetId: string, instanceId: string, stepOrder: number,
+  assetId: string, instanceId: string, _stepOrder: number,
   versionId: string, comment: string
 ) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Not authenticated" };
 
-  const { data: profile } = await supabase.from("users").select("role").eq("id", user.id).single();
+  const { data: profile } = await supabase.from("users").select("role, reviewer_type").eq("id", user.id).single();
   if (profile?.role !== "reviewer") return { error: "Only reviewers can request changes" };
 
-  const result = await advanceApproval(supabase, assetId, instanceId, stepOrder, versionId, user.id, "changes_requested", comment);
+  const auth = await assertReviewerCanDecide(supabase, instanceId, profile.reviewer_type);
+  if (!auth.ok) return { error: auth.reason };
+
+  const result = await advanceApproval(supabase, assetId, instanceId, auth.currentStep, versionId, user.id, "changes_requested", comment);
   revalidatePath(`/assets/${assetId}`);
   revalidatePath("/dashboard");
   return result;

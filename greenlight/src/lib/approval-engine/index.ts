@@ -135,3 +135,51 @@ export async function advanceApproval(
 
   return { status: "fully_approved" };
 }
+
+interface StepLike {
+  step_order: number;
+  reviewer_type: string;
+}
+
+// A reviewer may only decide on the step that matches their own specialty
+// (brand / legal / exec). Pure so it is trivial to reason about.
+export function authorizeReviewerForStep(
+  reviewerType: string | null | undefined,
+  currentStep: number | null | undefined,
+  steps: StepLike[]
+): { ok: true; step: StepLike } | { ok: false; reason: string } {
+  const step = steps.find((s) => s.step_order === currentStep);
+  if (!step) return { ok: false, reason: "This asset is not awaiting a decision" };
+  if (!reviewerType || reviewerType !== step.reviewer_type) {
+    return { ok: false, reason: `This step needs a ${step.reviewer_type} reviewer` };
+  }
+  return { ok: true, step };
+}
+
+// Server-side guard: reads the live instance and the step it is on, then
+// checks the reviewer is the right type. Returns the authoritative current
+// step so callers never trust a client-supplied step order.
+export async function assertReviewerCanDecide(
+  supabase: SupabaseClient,
+  instanceId: string,
+  reviewerType: string | null | undefined
+): Promise<{ ok: true; currentStep: number } | { ok: false; reason: string }> {
+  const { data: instance } = await supabase
+    .from("approval_instances")
+    .select("current_step, status, approval_path_id")
+    .eq("id", instanceId)
+    .single();
+
+  if (!instance || instance.status !== "in_progress") {
+    return { ok: false, reason: "This asset is not awaiting a decision" };
+  }
+
+  const { data: steps } = await supabase
+    .from("approval_steps")
+    .select("step_order, reviewer_type")
+    .eq("approval_path_id", instance.approval_path_id);
+
+  const auth = authorizeReviewerForStep(reviewerType, instance.current_step, (steps as StepLike[]) ?? []);
+  if (!auth.ok) return auth;
+  return { ok: true, currentStep: instance.current_step };
+}

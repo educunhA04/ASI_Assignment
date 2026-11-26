@@ -57,10 +57,15 @@ export default async function AssetReviewPage({ params }: { params: Promise<{ id
     (a: { step_order: number }, b: { step_order: number }) => a.step_order - b.step_order
   );
 
+  const currentStepType = steps.find(
+    (s: { step_order: number; reviewer_type: string }) => s.step_order === instance?.current_step
+  )?.reviewer_type;
+
   const isCurrentReviewer =
     profile?.role === "reviewer" &&
     instance?.status === "in_progress" &&
-    asset.status === "in_review";
+    asset.status === "in_review" &&
+    profile?.reviewer_type === currentStepType;
 
   return (
     <div className="flex h-full">
