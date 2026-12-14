@@ -16,11 +16,13 @@ export async function routeAsset(
   actorId: string
 ) {
   // Find the best matching approval path
-  const { data: paths } = await supabase
+  const { data: allPaths } = await supabase
     .from("approval_paths")
     .select("*, steps:approval_steps(*)");
 
-  if (!paths || paths.length === 0) return { error: "No approval paths configured" };
+  // Integration-owned paths (e.g. Trilho) are never auto-selected for marketing assets.
+  const paths = (allPaths ?? []).filter((p: { system_key?: string | null }) => !p.system_key);
+  if (paths.length === 0) return { error: "No approval paths configured" };
 
   // Price claim → find path that mentions "price" in applies_when; fallback to first path
   let selectedPath = paths[0];

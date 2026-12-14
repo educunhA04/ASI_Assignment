@@ -1,0 +1,778 @@
+openapi: 3.1.0
+info:
+  title: Greenlight ↔ Trilho integration API
+  version: 1.0.0
+  summary: Document reviews requested by Trilho and run by Greenlight.
+  description: |
+    Contract between **Trilho** (job-application tracker) and **Greenlight** (approval hub).
+    Before sending an application, a student asks Trilho for a review of a document
+    (CV, cover letter, portfolio). Greenlight runs the review; the student reads comments
+    and uploads versions in Greenlight's external portal; Greenlight reports progress to
+    Trilho by webhook.
+
+    - `paths`: the API Greenlight exposes. Trilho is the client.
+    - `webhooks`: the events Greenlight sends to Trilho's `POST /api/v1/webhooks/greenlight`.
+
+    Greenlight's repository holds the official copy of this contract; Trilho keeps a pinned
+    copy in `docs/integration/greenlight-api.yaml`. Neither copy changes without the other.
+    Lifecycle and ordering rules: `docs/integration/contract-notes.md`.
+
+    ## Versioning
+    The major version is in the path (`/api/v1`). Additive changes stay in v1: new optional
+    request fields, new response fields, new enum values (including new webhook event
+    types). **Clients must ignore unknown fields and tolerate unknown enum values.** Any
+    other change (removing or renaming a field, a new required field, a changed meaning)
+    goes to `/api/v2`.
+
+    ## Errors
+    Every error response is `application/problem+json` (RFC 9457) with `type`, `title`,
+    `status` and `detail`. `detail` never contains secrets or other users' data.
+
+    ## Idempotency
+    Every `POST` requires an `Idempotency-Key` header. Greenlight keeps each key for
+    **24 hours**, per API key. A repeat with the same key and the same body returns the
+    original response (same status and body) without doing the work again. The same key
+    with a different body returns `409`. A repeat that arrives while the first request with
+    that key is still running also returns `409`; the client retries later.
+
+    ## Authorization
+    Each calling system has its own API key. A system only sees the review requests it
+    created: a review request created with another key is answered with `404`, as if it
+    did not exist.
+servers:
+  - url: /api/v1
+    description: Greenlight API, version 1 (host set per environment in `GREENLIGHT_API_URL`).
+security:
+  - bearerAuth: []
+tags:
+  - name: Review requests
+    description: Endpoints Greenlight exposes; Trilho calls them.
+  - name: Webhooks
+    description: Events Greenlight sends to Trilho.
+
+paths:
+  /review-requests:
+    post:
+      tags: [Review requests]
+      operationId: createReviewRequest
+      summary: Create a review request
+      description: |
+        Creates a review of one document for one Trilho application. The new review
+        request starts in `awaiting_upload`.
+
+        **PROPOSAL — to confirm with Greenlight:** the request carries no email address
+        and no file. The student uploads the first version in Greenlight's external portal,
+        opened through an access link (`POST /review-requests/{id}/access-links`).
+
+        At most one **active** review request (status not `approved` or `cancelled`) may
+        exist per `externalApplicationId` + `documentType`. Creating another while one is
+        active returns `409`. A new one may be created after the previous one is approved
+        or cancelled.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReviewRequest'
+            examples:
+              coverLetter:
+                summary: Cover letter for a trainee programme
+                value:
+                  externalApplicationId: 3f6c2a1e-8b4d-4c3a-9e2f-1a7b5d9c0e41
+                  documentType: cover_letter
+                  job:
+                    company: Lumen Energy
+                    role: Operations Trainee
+                    jobType: Trainee programme
+                    deadline: '2027-01-15'
+                  student:
+                    externalUserId: usr_fict_0001
+                    displayName: Student A (fictional)
+      responses:
+        '201':
+          description: Review request created, status `awaiting_upload`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewRequest'
+              examples:
+                created:
+                  value:
+                    id: rr_7d1e0c94
+                    externalApplicationId: 3f6c2a1e-8b4d-4c3a-9e2f-1a7b5d9c0e41
+                    status: awaiting_upload
+                    currentStep: null
+                    totalSteps: 3
+                    currentStepName: null
+                    latestVersion: null
+                    approvedVersion: null
+                    createdAt: '2026-12-14T10:00:00Z'
+                    updatedAt: '2026-12-14T10:00:00Z'
+                    sequence: 0
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /review-requests/{id}:
+    get:
+      tags: [Review requests]
+      operationId: getReviewRequest
+      summary: Read a review request
+      description: |
+        Current state of one review request. Trilho uses it only for reconciliation (e.g.
+        after Greenlight was unavailable) and applies the result only if its `sequence` is
+        greater than the last one Trilho applied for that review request.
+      parameters:
+        - $ref: '#/components/parameters/ReviewRequestId'
+      responses:
+        '200':
+          description: The review request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewRequest'
+              examples:
+                changesRequested:
+                  value:
+                    id: rr_7d1e0c94
+                    externalApplicationId: 3f6c2a1e-8b4d-4c3a-9e2f-1a7b5d9c0e41
+                    status: changes_requested
+                    currentStep: 2
+                    totalSteps: 3
+                    currentStepName: Career Service review
+                    latestVersion: 1
+                    approvedVersion: null
+                    createdAt: '2026-12-14T10:00:00Z'
+                    updatedAt: '2026-12-15T16:20:00Z'
+                    sequence: 3
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /review-requests/{id}/access-links:
+    post:
+      tags: [Review requests]
+      operationId: createAccessLink
+      summary: Create a temporary link to the portal
+      description: |
+        Creates a signed link that opens this review request in Greenlight's external
+        portal **without a login**. The link expires **15 minutes** after it is created.
+        Trilho creates a new link each time the student clicks the button and never stores
+        or logs the URL.
+
+        **PROPOSAL — to confirm with Greenlight:** the link is reusable until it expires.
+        For an `approved` review request it opens the portal in read-only mode.
+
+        Returns `409` if the review request is `cancelled`.
+      parameters:
+        - $ref: '#/components/parameters/ReviewRequestId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '201':
+          description: Link created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessLink'
+              examples:
+                link:
+                  value:
+                    url: https://portal.greenlight.invalid/r/rr_7d1e0c94?token=fictional-signed-token
+                    expiresAt: '2026-12-15T16:35:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /review-requests/{id}/cancel:
+    post:
+      tags: [Review requests]
+      operationId: cancelReviewRequest
+      summary: Cancel a review request
+      description: |
+        Cancels an active review request. Returns `409` if it is already `approved` or
+        `cancelled` (a repeat with the same `Idempotency-Key` returns the original `200`).
+        A Greenlight admin can also cancel a review request. In both cases Greenlight sends
+        a `cancelled` webhook event.
+      parameters:
+        - $ref: '#/components/parameters/ReviewRequestId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Review request cancelled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewRequest'
+              examples:
+                cancelled:
+                  value:
+                    id: rr_2b9a51f0
+                    externalApplicationId: 8a0d4e7b-2c61-4f0e-b3d5-6e9f1c2a7b38
+                    status: cancelled
+                    currentStep: 1
+                    totalSteps: 3
+                    currentStepName: Peer review
+                    latestVersion: 1
+                    approvedVersion: null
+                    createdAt: '2026-12-14T10:00:00Z'
+                    updatedAt: '2026-12-14T11:05:00Z'
+                    sequence: 2
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+webhooks:
+  reviewRequestEvent:
+    post:
+      tags: [Webhooks]
+      operationId: receiveGreenlightEvent
+      summary: Greenlight event delivered to Trilho
+      description: |
+        Greenlight sends `POST /api/v1/webhooks/greenlight` to Trilho for every change of a
+        review request.
+
+        **Signature.** `X-Greenlight-Signature` is `sha256=<hex>`, the lowercase hex
+        HMAC-SHA256 of the string `<X-Greenlight-Timestamp>.<raw request body>` with the
+        shared webhook secret. Trilho computes it over the raw bytes (before JSON parsing),
+        compares in constant time, and rejects (`401`) a missing or wrong signature, or a
+        timestamp more than **5 minutes** away from Trilho's clock (either direction).
+
+        **Processing.** Trilho answers `204` when the event is processed, and also when it
+        changes nothing:
+        - a repeated `eventId` (already processed);
+        - a `sequence` lower than or equal to the last one applied for that review request
+          (late or out-of-order delivery);
+        - an unknown `type` (tolerated per the versioning policy).
+
+        **Retries.** Greenlight retries only on timeouts and `5xx`, with backoff. `4xx`
+        responses are not retried.
+      security:
+        - greenlightSignature: []
+      parameters:
+        - name: X-Greenlight-Timestamp
+          in: header
+          required: true
+          description: Unix time in seconds when Greenlight signed the request.
+          schema:
+            type: string
+            pattern: '^[0-9]+$'
+          example: '1797416400'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookEvent'
+            examples:
+              newVersion:
+                summary: First version uploaded; review starts at step 1
+                value:
+                  eventId: evt_0001
+                  type: new_version
+                  sequence: 1
+                  occurredAt: '2026-12-14T10:30:00Z'
+                  reviewRequestId: rr_7d1e0c94
+                  externalApplicationId: 3f6c2a1e-8b4d-4c3a-9e2f-1a7b5d9c0e41
+                  data:
+                    status: in_review
+                    currentStep: 1
+                    currentStepName: Peer review
+                    totalSteps: 3
+                    version: 1
+              stepChanged:
+                summary: Step 1 approved; review moves to step 2
+                value:
+                  eventId: evt_0002
+                  type: step_changed
+                  sequence: 2
+                  occurredAt: '2026-12-15T09:10:00Z'
+                  reviewRequestId: rr_7d1e0c94
+                  externalApplicationId: 3f6c2a1e-8b4d-4c3a-9e2f-1a7b5d9c0e41
+                  data:
+                    status: in_review
+                    currentStep: 2
+                    currentStepName: Career Service review
+                    totalSteps: 3
+                    version: 1
+              changesRequested:
+                summary: Reviewer at step 2 asks for changes
+                value:
+                  eventId: evt_0003
+                  type: changes_requested
+                  sequence: 3
+                  occurredAt: '2026-12-15T16:20:00Z'
+                  reviewRequestId: rr_7d1e0c94
+                  externalApplicationId: 3f6c2a1e-8b4d-4c3a-9e2f-1a7b5d9c0e41
+                  data:
+                    status: changes_requested
+                    currentStep: 2
+                    currentStepName: Career Service review
+                    totalSteps: 3
+                    version: 1
+              approved:
+                summary: Last step approved; data.version is the approved version
+                value:
+                  eventId: evt_0006
+                  type: approved
+                  sequence: 6
+                  occurredAt: '2026-12-17T11:45:00Z'
+                  reviewRequestId: rr_7d1e0c94
+                  externalApplicationId: 3f6c2a1e-8b4d-4c3a-9e2f-1a7b5d9c0e41
+                  data:
+                    status: approved
+                    currentStep: 3
+                    currentStepName: Mentor review
+                    totalSteps: 3
+                    version: 2
+              cancelled:
+                summary: Cancelled (by Trilho or a Greenlight admin)
+                value:
+                  eventId: evt_0102
+                  type: cancelled
+                  sequence: 2
+                  occurredAt: '2026-12-14T11:05:00Z'
+                  reviewRequestId: rr_2b9a51f0
+                  externalApplicationId: 8a0d4e7b-2c61-4f0e-b3d5-6e9f1c2a7b38
+                  data:
+                    status: cancelled
+                    currentStep: 1
+                    currentStepName: Peer review
+                    totalSteps: 3
+                    version: 1
+      responses:
+        '204':
+          description: Processed, or accepted without change (repeated `eventId`, old `sequence`, unknown `type`).
+        '400':
+          description: Body is not valid JSON or does not match `WebhookEvent`. Not retried.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                detail: The event body is not valid.
+        '401':
+          description: Missing or wrong signature, or timestamp outside the 5-minute window. Not retried.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: Invalid signature or timestamp.
+        '404':
+          description: Unknown `externalApplicationId`. Not retried.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Not Found
+                status: 404
+                detail: Unknown application.
+        '500':
+          description: Trilho failed to process the event. Greenlight retries with backoff.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Internal Server Error
+                status: 500
+                detail: The event could not be processed. Retry later.
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: '`Authorization: Bearer <API key>`. One API key per calling system, kept in environment variables only.'
+    greenlightSignature:
+      type: apiKey
+      in: header
+      name: X-Greenlight-Signature
+      description: |
+        Webhooks only. `sha256=<hex>`: HMAC-SHA256 of `<X-Greenlight-Timestamp>.<raw body>`
+        with the shared webhook secret (`GREENLIGHT_WEBHOOK_SECRET` in Trilho).
+
+  parameters:
+    ReviewRequestId:
+      name: id
+      in: path
+      required: true
+      description: Greenlight's id of the review request.
+      schema:
+        type: string
+        minLength: 1
+      example: rr_7d1e0c94
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: |
+        Unique per operation attempt (a UUID is recommended). Kept for 24 hours. Same key
+        and same body → original response; same key and different body → `409`.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+      example: 5b2f8e9c-1d4a-4f7b-a6c3-0e8d2b7f9a15
+
+  schemas:
+    DocumentType:
+      type: string
+      enum: [cv, cover_letter, portfolio]
+      description: Clients must tolerate new values.
+
+    ReviewStatus:
+      type: string
+      enum: [awaiting_upload, in_review, changes_requested, approved, cancelled]
+      description: |
+        `approved` and `cancelled` are terminal: a review request never leaves them.
+        Clients must tolerate new values.
+
+    CreateReviewRequest:
+      type: object
+      required: [externalApplicationId, documentType, job, student]
+      properties:
+        externalApplicationId:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Trilho's application id. Greenlight stores it and echoes it back.
+        documentType:
+          $ref: '#/components/schemas/DocumentType'
+        job:
+          $ref: '#/components/schemas/Job'
+        student:
+          $ref: '#/components/schemas/Student'
+
+    Job:
+      type: object
+      required: [company, role, jobType]
+      description: Context shown to reviewers.
+      properties:
+        company:
+          type: string
+          minLength: 1
+          maxLength: 200
+        role:
+          type: string
+          minLength: 1
+          maxLength: 200
+        jobType:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: 'Trilho''s job type name, e.g. "Summer internship", "Trainee programme". Free text for Greenlight.'
+        deadline:
+          type: string
+          format: date
+          description: Optional application deadline (calendar date).
+
+    Student:
+      type: object
+      required: [externalUserId, displayName]
+      description: No email address is sent (PROPOSAL — to confirm with Greenlight).
+      properties:
+        externalUserId:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Trilho's user id. Stable for the same student.
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Name shown to reviewers in Greenlight.
+
+    ReviewRequest:
+      type: object
+      required:
+        - id
+        - externalApplicationId
+        - status
+        - currentStep
+        - totalSteps
+        - currentStepName
+        - latestVersion
+        - approvedVersion
+        - createdAt
+        - updatedAt
+        - sequence
+      properties:
+        id:
+          type: string
+          description: Greenlight's id.
+        externalApplicationId:
+          type: string
+        status:
+          $ref: '#/components/schemas/ReviewStatus'
+        currentStep:
+          type: [integer, 'null']
+          minimum: 1
+          description: |
+            1-based step. `null` while `awaiting_upload` (and when cancelled before any
+            upload). When `approved` it equals `totalSteps`.
+        totalSteps:
+          type: integer
+          minimum: 1
+        currentStepName:
+          type: [string, 'null']
+          description: Name of `currentStep`, e.g. "Career Service review". `null` when `currentStep` is `null`.
+        latestVersion:
+          type: [integer, 'null']
+          minimum: 1
+          description: Number of the last uploaded version. `null` before the first upload.
+        approvedVersion:
+          type: [integer, 'null']
+          minimum: 1
+          description: Version that was approved. Set only when `status` is `approved`.
+        createdAt:
+          type: string
+          format: date-time
+          description: UTC.
+        updatedAt:
+          type: string
+          format: date-time
+          description: UTC.
+        sequence:
+          type: integer
+          minimum: 0
+          description: |
+            `sequence` of the last event applied to this review request (`0` before any
+            event). Trilho applies a `GET` result only if this is greater than the last
+            `sequence` it applied.
+
+    AccessLink:
+      type: object
+      required: [url, expiresAt]
+      properties:
+        url:
+          type: string
+          format: uri
+          description: Opens the review request in the external portal without a login. Secret; never logged.
+        expiresAt:
+          type: string
+          format: date-time
+          description: UTC, 15 minutes after creation.
+
+    WebhookEventType:
+      type: string
+      enum: [step_changed, changes_requested, new_version, approved, cancelled]
+      description: Clients must tolerate new values.
+
+    WebhookEvent:
+      type: object
+      required: [eventId, type, sequence, occurredAt, reviewRequestId, externalApplicationId, data]
+      description: |
+        One schema for every event; `type` says which event it is. `data` is the state of
+        the review request right after the event.
+      discriminator:
+        propertyName: type
+      properties:
+        eventId:
+          type: string
+          minLength: 1
+          description: Unique per event. The same event retried keeps its `eventId`.
+        type:
+          $ref: '#/components/schemas/WebhookEventType'
+        sequence:
+          type: integer
+          minimum: 1
+          description: |
+            Per review request, strictly increasing (1, 2, 3, …). Trilho ignores an event
+            whose `sequence` is lower than or equal to the last one it applied for that
+            review request.
+        occurredAt:
+          type: string
+          format: date-time
+          description: UTC. Information only; ordering uses `sequence`.
+        reviewRequestId:
+          type: string
+        externalApplicationId:
+          type: string
+        data:
+          $ref: '#/components/schemas/WebhookEventData'
+
+    WebhookEventData:
+      type: object
+      required: [status, currentStep, currentStepName, totalSteps, version]
+      properties:
+        status:
+          $ref: '#/components/schemas/ReviewStatus'
+        currentStep:
+          type: [integer, 'null']
+          minimum: 1
+          description: Same meaning as `ReviewRequest.currentStep`.
+        currentStepName:
+          type: [string, 'null']
+          description: Same meaning as `ReviewRequest.currentStepName`.
+        totalSteps:
+          type: integer
+          minimum: 1
+        version:
+          type: [integer, 'null']
+          minimum: 1
+          description: |
+            Latest uploaded version (`null` if none). For `approved` events it is the
+            approved version.
+
+    Problem:
+      type: object
+      required: [type, title, status, detail]
+      description: RFC 9457 problem details. Extra members may appear and must be ignored.
+      properties:
+        type:
+          type: string
+          format: uri-reference
+          description: Problem type; `about:blank` when there is no more specific type.
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+
+  responses:
+    BadRequest:
+      description: Malformed request (invalid JSON, missing `Idempotency-Key`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Bad Request
+            status: 400
+            detail: The Idempotency-Key header is required.
+    Unauthorized:
+      description: Missing or invalid API key.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Unauthorized
+            status: 401
+            detail: Missing or invalid API key.
+    NotFound:
+      description: No review request with this id for this API key.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Not Found
+            status: 404
+            detail: Review request not found.
+    Conflict:
+      description: |
+        The request conflicts with the current state: an active review request already
+        exists for this application and document type; the review request is already
+        approved or cancelled; the access link was asked for a cancelled review request;
+        the `Idempotency-Key` was used with a different body or is still in progress.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            activeReviewExists:
+              value:
+                type: about:blank
+                title: Conflict
+                status: 409
+                detail: An active review already exists for this application and document type.
+            alreadyFinished:
+              value:
+                type: about:blank
+                title: Conflict
+                status: 409
+                detail: The review request is already approved or cancelled.
+            idempotencyKeyReused:
+              value:
+                type: about:blank
+                title: Conflict
+                status: 409
+                detail: This Idempotency-Key was used with a different request body.
+    UnprocessableEntity:
+      description: Well-formed JSON that fails validation (missing field, unknown `documentType`, too long).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Unprocessable Content
+            status: 422
+            detail: job.role is required.
+    InternalError:
+      description: Unexpected error in Greenlight. Safe to retry with the same `Idempotency-Key`.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Internal Server Error
+            status: 500
+            detail: Unexpected error. Retry later.
+    ServiceUnavailable:
+      description: Greenlight is temporarily unavailable. Safe to retry with the same `Idempotency-Key`.
+      headers:
+        Retry-After:
+          description: Seconds to wait before retrying.
+          schema:
+            type: integer
+            minimum: 0
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Service Unavailable
+            status: 503
+            detail: Service temporarily unavailable. Retry later.

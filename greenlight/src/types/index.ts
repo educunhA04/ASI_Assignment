@@ -1,5 +1,5 @@
 export type UserRole = "marketing_lead" | "reviewer" | "creator";
-export type ReviewerType = "brand" | "legal" | "exec";
+export type ReviewerType = "brand" | "legal" | "exec" | "peer" | "career_service" | "mentor";
 export type AssetStatus = "draft" | "in_review" | "changes_requested" | "approved" | "archived";
 export type AssetChannel = "social" | "email" | "paid" | "web" | "in-store" | "other";
 export type AuditAction = "submitted" | "routed" | "approved_step" | "changes_requested" | "new_version" | "fully_approved" | "archived";

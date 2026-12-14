@@ -32,7 +32,9 @@ Next.js 15 · App Router · TypeScript · Tailwind CSS · Supabase (PostgreSQL +
 | Folder | What goes here |
 |---|---|
 | `src/lib/approval-engine/` | State machine: route asset to first step, advance on approve, return on request-changes, detect at-risk |
-| `src/lib/supabase/` | `client.ts` (browser) and `server.ts` (SSR / Server Actions) only — no business logic |
+| `src/lib/supabase/` | `client.ts` (browser), `server.ts` (SSR / Server Actions) and `admin.ts` (service role, integration only) — no business logic |
+| `src/lib/integration/` | Trilho integration: API-key auth, Zod schemas, idempotency, problem+json, state mapping |
+| `src/app/api/v1/` | Versioned REST API for external systems (Trilho) — see "Trilho integration" |
 | `src/types/` | Shared interfaces: `Asset`, `AssetVersion`, `Campaign`, `ApprovalPath`, `ApprovalStep`, `AuditEvent`, `User` |
 | `src/components/ui/` | Primitive, stateless components only (Button, Badge, Card, StatusChip) |
 | `tests/unit/` | Vitest tests for approval-engine logic |
@@ -53,6 +55,18 @@ Next.js 15 · App Router · TypeScript · Tailwind CSS · Supabase (PostgreSQL +
 4. Asset review (`/assets/[id]`) — file viewer, version selector, approval stepper, comments, Approve / Request changes
 5. Approval paths (`/approval-paths`) — list and simple create/edit
 6. Audit trail (`/audit-trail`) — read-only event log
+
+## Trilho integration
+
+Trilho is a students' job-application tracker. Students ask Trilho to review a CV, cover letter or portfolio; Trilho calls Greenlight's REST API, Greenlight runs the review through its approval engine (Peer → Career Service → Mentor) and reports back. Trilho never logs in.
+
+- **Contract:** `docs/integration/greenlight-api.yaml` (OpenAPI 3.1, the official copy) + `docs/integration/contract-notes.md`. Neither changes without the other side. Decisions: `docs/integration/decisions.md`. Prompts: `docs/prompts/`.
+- **Code:** routes in `src/app/api/v1/`, logic in `src/lib/integration/`, contract types in `src/types/trilho.ts`, schema in `supabase/migrations/0007_trilho_integration.sql`.
+- **Authentication:** `Authorization: Bearer <key>` compared in constant time with `TRILHO_API_KEY` (`src/lib/integration/api-key.ts`). `src/middleware.ts` lets `/api/v1/*` through without a session; nothing else is public.
+- **Service-role client — the single, isolated exception to "never bypass RLS":** `src/lib/supabase/admin.ts` (`import "server-only"`, reads `SUPABASE_SERVICE_ROLE_KEY`). It exists because Trilho calls without a user session, so there is no user for RLS to evaluate. Only `src/lib/integration/` and `src/app/api/v1/` may import it (ESLint `no-restricted-imports` enforces this). Never import it in Server Components, Server Actions or client code, and never expose the key.
+- **Tables:** `trilho_review_requests` (asset ↔ Trilho request, job data) and `idempotency_keys` have RLS enabled with **no policies**; only the integration code reads/writes them. Job data stays there. The asset only shows document type, display name and deadline.
+- **Isolation:** the Trilho campaign and approval path carry a `system_key`; `routeAsset` and the asset submit form ignore rows with a `system_key`.
+- **Rules:** validate bodies with Zod exactly as the contract; every error is `application/problem+json` (`src/lib/integration/problem.ts`); every POST needs `Idempotency-Key` (24 h, stored hashed); a system only sees its own review requests (others → 404); the contract status comes only from `toReviewRequest()` in `review-request-state.ts`; never log API keys, Idempotency-Keys or request bodies.
 
 ## What NOT to build in this MVP
 
