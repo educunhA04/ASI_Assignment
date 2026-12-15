@@ -5,10 +5,12 @@ import { createClient } from "@/lib/supabase/server";
 import {
   advanceApproval,
   assertReviewerCanDecide,
+  newVersionInstanceUpdate,
   routeAssetOnOwnPath,
   studentUploadMode,
 } from "@/lib/approval-engine";
 import { isTrilhoStudent } from "@/lib/accounts/system-users";
+import { emitTrilhoEvent, eventTypeForDecision } from "@/lib/integration/webhooks";
 import type { AssetStatus } from "@/types";
 import { revalidatePath } from "next/cache";
 
@@ -27,6 +29,7 @@ export async function approveStepAction(
   if (!auth.ok) return { error: auth.reason };
 
   const result = await advanceApproval(supabase, assetId, instanceId, auth.currentStep, versionId, user.id, "approved", comment);
+  await emitDecisionEvent(supabase, assetId, result.status);
   revalidatePath(`/assets/${assetId}`);
   revalidatePath("/dashboard");
   return result;
@@ -47,9 +50,16 @@ export async function requestChangesAction(
   if (!auth.ok) return { error: auth.reason };
 
   const result = await advanceApproval(supabase, assetId, instanceId, auth.currentStep, versionId, user.id, "changes_requested", comment);
+  await emitDecisionEvent(supabase, assetId, result.status);
   revalidatePath(`/assets/${assetId}`);
   revalidatePath("/dashboard");
   return result;
+}
+
+// No-op for marketing assets: record_trilho_event returns null for them.
+async function emitDecisionEvent(supabase: SupabaseClient, assetId: string, status: string) {
+  const type = eventTypeForDecision(status);
+  if (type) await emitTrilhoEvent(supabase, assetId, type);
 }
 
 export async function addCommentAction(versionId: string, body: string) {
@@ -127,6 +137,7 @@ export async function uploadDocumentAction(formData: FormData) {
   const routed = await routeAssetOnOwnPath(supabase, assetId, user.id);
   if ("error" in routed) return { error: routed.error };
 
+  await emitTrilhoEvent(supabase, assetId, "new_version");
   revalidatePath(`/assets/${assetId}`);
   return { success: true };
 }
@@ -165,9 +176,17 @@ async function storeNewVersion(
   }).select().single();
 
   // Reset asset status to in_review and re-route through approval
+  const { data: pathInfo } = await supabase
+    .from("assets")
+    .select("approval_path:approval_paths(system_key)")
+    .eq("id", assetId)
+    .single();
+  const pathSystemKey = (pathInfo as { approval_path: { system_key: string | null } | null } | null)
+    ?.approval_path?.system_key;
+
   await supabase.from("assets").update({ status: "in_review" }).eq("id", assetId);
   await supabase.from("approval_instances")
-    .update({ status: "in_progress", current_step: 1 })
+    .update(newVersionInstanceUpdate(pathSystemKey))
     .eq("asset_id", assetId);
 
   // Audit event
@@ -175,6 +194,8 @@ async function storeNewVersion(
     asset_id: assetId, asset_version_id: version?.id, actor_id: user.id,
     action: "new_version", metadata: { version_num: nextVersion, file_name: file.name },
   });
+
+  await emitTrilhoEvent(supabase, assetId, "new_version");
 
   revalidatePath(`/assets/${assetId}`);
   revalidatePath("/dashboard");

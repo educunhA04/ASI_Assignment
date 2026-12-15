@@ -4,6 +4,7 @@ import Link from "next/link";
 import StatusChip from "@/components/ui/status-chip";
 import AssetActions from "./asset-actions";
 import { isTrilhoStudent } from "@/lib/accounts/system-users";
+import { reviewerTypeLabel } from "@/lib/accounts/roles";
 import { studentUploadMode } from "@/lib/approval-engine";
 import type { AssetStatus } from "@/types";
 
@@ -219,8 +220,8 @@ export default async function AssetReviewPage({ params }: { params: Promise<{ id
                       {isPast ? "✓" : isRejected ? "✗" : step.step_order}
                     </div>
                     <div>
-                      <p className={`text-xs font-medium capitalize ${isCurrent ? "text-ink" : "text-muted-c"}`}>
-                        {step.reviewer_type}
+                      <p className={`text-xs font-medium ${isCurrent ? "text-ink" : "text-muted-c"}`}>
+                        {reviewerTypeLabel(step.reviewer_type)}
                       </p>
                       <p className="text-xs text-muted-c">
                         {isPast ? "Approved" : isRejected ? "Changes requested" : isCurrent ? "In Review" : "Pending"}

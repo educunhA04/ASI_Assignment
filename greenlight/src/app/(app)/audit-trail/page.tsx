@@ -1,16 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
-import type { AuditAction } from "@/types";
-
-const ACTION_LABELS: Record<AuditAction, { label: string; color: string }> = {
-  submitted:        { label: "Submitted",         color: "text-blue-600 bg-blue-50" },
-  routed:           { label: "Routed",             color: "text-purple-600 bg-purple-50" },
-  approved_step:    { label: "Approved step",      color: "text-green-600 bg-green-50" },
-  changes_requested:{ label: "Changes requested",  color: "text-[var(--accent)] bg-red-50" },
-  new_version:      { label: "New version",        color: "text-orange-600 bg-orange-50" },
-  fully_approved:   { label: "Fully approved",     color: "text-green-700 bg-green-100" },
-  archived:         { label: "Archived",           color: "text-muted-c bg-surface-2" },
-};
+import { auditActionLabel } from "@/lib/audit/action-labels";
 
 export default async function AuditTrailPage({ searchParams }: { searchParams: Promise<{ asset?: string }> }) {
   const { asset: assetFilter } = await searchParams;
@@ -55,7 +45,7 @@ export default async function AuditTrailPage({ searchParams }: { searchParams: P
             </thead>
             <tbody className="divide-y divide-[var(--border)]">
               {(events ?? []).map((event) => {
-                const cfg = ACTION_LABELS[event.action as AuditAction] ?? { label: event.action, color: "text-muted-c bg-surface-2" };
+                const cfg = auditActionLabel(event.action);
                 return (
                   <tr key={event.id} className="hover:bg-surface-2 transition-colors">
                     <td className="px-5 py-3.5 text-xs text-muted-c whitespace-nowrap">

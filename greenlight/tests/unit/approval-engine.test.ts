@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { detectPriceClaim, routeAsset, advanceApproval } from "@/lib/approval-engine";
+import { detectPriceClaim, routeAsset, advanceApproval, newVersionInstanceUpdate } from "@/lib/approval-engine";
 import { createSupabaseMock, findCall, type QueryCall } from "./supabase-mock";
 
 describe("detectPriceClaim", () => {
@@ -157,5 +157,17 @@ describe("advanceApproval", () => {
 
     const audit = calls.filter((c) => c.table === "audit_events" && c.op === "insert");
     expect(audit.some((c) => (c.payload as { action: string }).action === "fully_approved")).toBe(true);
+  });
+});
+
+describe("newVersionInstanceUpdate", () => {
+  it("Trilho reviews resume at the step that requested changes (current_step untouched)", () => {
+    expect(newVersionInstanceUpdate("trilho_document_review")).toEqual({ status: "in_progress" });
+  });
+
+  it("marketing paths keep restarting at step 1", () => {
+    expect(newVersionInstanceUpdate(null)).toEqual({ status: "in_progress", current_step: 1 });
+    expect(newVersionInstanceUpdate(undefined)).toEqual({ status: "in_progress", current_step: 1 });
+    expect(newVersionInstanceUpdate("some_other_system_path")).toEqual({ status: "in_progress", current_step: 1 });
   });
 });

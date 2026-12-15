@@ -104,6 +104,19 @@ export function studentUploadMode(status: AssetStatus, versionCount: number): St
   return "read_only";
 }
 
+// The Trilho document-review path (migration 0007).
+export const TRILHO_PATH_SYSTEM_KEY = "trilho_document_review";
+
+// How the approval instance restarts when a new version is uploaded. Trilho
+// reviews resume at the step that requested changes (current_step is left
+// as it is); every other path restarts at step 1, as it always has.
+export function newVersionInstanceUpdate(
+  pathSystemKey: string | null | undefined
+): { status: "in_progress"; current_step?: number } {
+  if (pathSystemKey === TRILHO_PATH_SYSTEM_KEY) return { status: "in_progress" };
+  return { status: "in_progress", current_step: 1 };
+}
+
 export async function advanceApproval(
   supabase: SupabaseClient,
   assetId: string,

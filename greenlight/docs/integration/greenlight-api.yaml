@@ -193,7 +193,7 @@ paths:
               examples:
                 link:
                   value:
-                    url: https://portal.greenlight.invalid/r/rr_7d1e0c94?token=fictional-signed-token
+                    url: https://greenlight.invalid/trilho/open?token=fictional-access-token
                     expiresAt: '2026-12-15T16:35:00Z'
         '400':
           $ref: '#/components/responses/BadRequest'

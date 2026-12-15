@@ -13,6 +13,16 @@ export const REVIEWER_TYPE_LABELS: Record<ReviewerType, string> = {
   mentor: "Mentor",
 };
 
+// Accepts any string because step rows come from the database untyped.
+export function reviewerTypeLabel(reviewerType: string): string {
+  const known = REVIEWER_TYPE_LABELS[reviewerType as ReviewerType];
+  if (known) return known;
+  return reviewerType
+    .split("_")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
+
 export const ROLE_LABELS: Record<AppRole, string> = {
   marketing_lead: "Admin (Marketing lead)",
   reviewer: "Reviewer",

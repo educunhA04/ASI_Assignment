@@ -59,6 +59,41 @@ export interface AccessLink {
   expiresAt: string;
 }
 
+// Contract: WebhookEventType / WebhookEventData / WebhookEvent.
+export type WebhookEventType = "step_changed" | "changes_requested" | "new_version" | "approved" | "cancelled";
+
+export interface WebhookEventData {
+  status: ReviewStatus;
+  currentStep: number | null;
+  currentStepName: string | null;
+  totalSteps: number;
+  version: number | null;
+}
+
+export interface WebhookEvent {
+  eventId: string;
+  type: WebhookEventType;
+  sequence: number;
+  occurredAt: string;
+  reviewRequestId: string;
+  externalApplicationId: string;
+  data: WebhookEventData;
+}
+
+// What trilho_append_event() returns: the state of the review request right
+// after the event, read in the same transaction that took the sequence number.
+export interface TrilhoEventSnapshot {
+  event_id: string;
+  type: WebhookEventType;
+  sequence: number;
+  occurred_at: string;
+  link: ReviewStateInput["link"];
+  asset_status: AssetStatus;
+  steps: ReviewStateInput["steps"];
+  versions: ReviewStateInput["versions"];
+  instance: ReviewStateInput["instance"];
+}
+
 // What a valid access link resolves to: enough to sign the student in and open the asset.
 export interface ResolvedAccessLink {
   reviewRequestId: string;

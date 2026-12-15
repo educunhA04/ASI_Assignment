@@ -1,8 +1,15 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ApprovalInstanceStatus, AssetStatus } from "@/types";
-import type { ClientSystem, ReviewRequest, TrilhoReviewRequestRow } from "@/types/trilho";
+import type {
+  ClientSystem,
+  ReviewRequest,
+  TrilhoEventSnapshot,
+  TrilhoReviewRequestRow,
+  WebhookEvent,
+} from "@/types/trilho";
 import { IntegrationError, toIntegrationError } from "./errors";
 import { toReviewRequest } from "./review-request-state";
+import { buildWebhookEvent, snapshotToStateInput } from "./webhooks";
 import type { CreateReviewRequestInput } from "./schemas";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -60,6 +67,35 @@ export async function getReviewRequest(
 ): Promise<ReviewRequest | null> {
   const row = await findReviewRequestRow(client, system, id);
   return row ? loadReviewRequest(client, row) : null;
+}
+
+export type CancelResult =
+  | { kind: "not_found" }
+  | { kind: "final" }
+  | { kind: "cancelled"; reviewRequest: ReviewRequest; event: WebhookEvent };
+
+type CancelRpcResult = { kind: "not_found" } | { kind: "final" } | { kind: "cancelled"; snapshot: TrilhoEventSnapshot };
+
+// One transaction in the database (cancel_trilho_review_request): archive the
+// asset, cancel the approval instance, close the link row, write the audit
+// event and take the next sequence number for the `cancelled` event.
+export async function cancelReviewRequest(
+  client: SupabaseClient,
+  system: ClientSystem,
+  id: string
+): Promise<CancelResult> {
+  const { data, error } = await client.rpc("cancel_trilho_review_request", { p_id: id, p_client_system: system });
+  if (error) throw toIntegrationError(error, "cancel review request");
+
+  const result = data as CancelRpcResult | null;
+  if (!result) throw new IntegrationError("internal", "cancel review request: no result");
+  if (result.kind !== "cancelled") return result;
+
+  return {
+    kind: "cancelled",
+    reviewRequest: toReviewRequest(snapshotToStateInput(result.snapshot)),
+    event: buildWebhookEvent(result.snapshot),
+  };
 }
 
 export async function readAssetStatus(client: SupabaseClient, assetId: string): Promise<AssetStatus> {

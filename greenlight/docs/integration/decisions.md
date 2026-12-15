@@ -127,3 +127,46 @@ Greenlight-side decisions for the Trilho integration. The contract itself is `gr
 - **Decision:** `visibleMembers()` drops `TRILHO_SYSTEM_USER_ID` (`99999999-…-0001`). Students stay listed.
 - **Why:** it cannot log in and must never get a role assigned by mistake.
 - **Alternatives:** filtering in `list_members()` (a SQL change for a display rule).
+
+## D22. Events are recorded through a SECURITY DEFINER RPC, not the admin client
+- **Date:** 2026-12-15
+- **Decision:** after a reviewer decision or a student upload, the Server Action calls `record_trilho_event(asset_id, type)` (migration 0009) with the user's own client, through `emitTrilhoEvent()` in `src/lib/integration/webhooks.ts`. The function returns `null` when the asset has no `trilho_review_requests` row, so marketing assets never produce an event. Otherwise it checks three things. The caller must be a reviewer, a `marketing_lead`, the student who owns the review, or the service role. The type must match the asset's state (`new_version`/`step_changed` → `in_review`, `changes_requested`, `approved`, `cancelled` → `archived`). `approved` and `cancelled` may be recorded only once. The type comes from the engine's result: `advanced` → `step_changed`, `fully_approved` → `approved`.
+- **Why:** reviewers and students cannot read the RLS-locked link table, and CLAUDE.md forbids the service-role client in Server Actions. The state check means a caller cannot report something that did not happen.
+- **Alternatives:** importing the admin client into actions (breaks the isolation rule); triggers on `assets` and `approval_instances` (the engine writes in several statements and in an order that would snapshot half-finished state).
+
+## D23. Sequence numbers and the event record
+- **Date:** 2026-12-15
+- **Decision:** `trilho_append_event()` runs `UPDATE trilho_review_requests SET sequence = sequence + 1 … RETURNING` (a row lock), inserts the event into the append-only `trilho_webhook_events` (`id` = `eventId`, `unique (review_request_id, sequence)`), and returns the state right after the event, all in one transaction. The webhook body and the cancel response are built from that state by `toReviewRequest()`. `ReviewRequest.sequence` (GET) is therefore always the last event's sequence.
+- **Why:** two events can never share a number, and an event's `data` is consistent with its `sequence`. For cancel, the state change itself is in the same transaction (D25). For reviewer and student actions, the engine's writes are separate supabase-js statements with no transaction, so the RPC runs right after them. If it fails, nothing is sent and Trilho reconciles with GET.
+- **Alternatives:** a Postgres `SEQUENCE` (one global counter, while the contract wants a counter per review request); `max(sequence) + 1` in code (races).
+
+## D24. Delivery: after(), 3 attempts, re-signed each time
+- **Date:** 2026-12-15
+- **Decision:** `scheduleWebhook()` hands delivery to Next's `after()`, so it runs after the response is sent. There are up to 3 attempts, each with a 3 s `AbortSignal.timeout`, and backoff of 0.5 s then 1 s. Only network errors, timeouts and `5xx` are retried; any other status is final. Every attempt gets a fresh `X-Greenlight-Timestamp` and `X-Greenlight-Signature: sha256=<hex HMAC-SHA256("<ts>.<raw body>", TRILHO_WEBHOOK_SECRET)>`; the `eventId` and body stay the same. Logs contain only `eventId`, `type`, status and attempt number. Delivery results are not stored. If `TRILHO_WEBHOOK_URL` or `TRILHO_WEBHOOK_SECRET` is missing, the event is recorded but only logged as `not_configured`.
+- **Why:** a reviewer's action must never wait on Trilho or fail because of it. Re-signing keeps retries inside Trilho's 5-minute window. GET reconciliation (contract) covers events that are lost after 3 attempts.
+- **Alternatives:** a durable queue or cron redelivery from `trilho_webhook_events` (more moving parts; an open point); sending inside the action (blocks the reviewer).
+
+## D25. Cancel is one database transaction; instances get `cancelled`
+- **Date:** 2026-12-15
+- **Decision:** `POST /review-requests/{id}/cancel` calls `cancel_trilho_review_request(id, client_system)` (service role only). In one transaction it locks the link row, returns `not_found` or `final` (approved or archived → `409`), and otherwise:
+  - archives the asset;
+  - sets non-approved approval instances to the new status `cancelled` with `completed_at`;
+  - sets `closed_at`;
+  - writes the `trilho_cancelled` audit event;
+  - takes the next sequence for the `cancelled` event.
+  
+  Idempotency works as in D7: the `200` and `409` are stored, and a replay returns the stored response without a second event. The event is scheduled before the response is stored, so it is sent even if storing fails.
+- **Why:** concurrent cancels or a cancel racing a final approval cannot both win. Without `cancelled`, an `in_progress` instance could still be approved, because `assertReviewerCanDecide` only checks the instance status.
+- **Alternatives:** reusing `changes_requested` for the instance (a student could upload again); several supabase-js calls (not atomic).
+
+## D26. Trilho re-uploads resume at the step that requested changes
+- **Date:** 2026-12-15
+- **Decision:** `newVersionInstanceUpdate(pathSystemKey)` (approval engine) leaves `current_step` alone for the `trilho_document_review` path, where it is still the step that requested changes. Every other path restarts at step 1 as before. `storeNewVersion` reads the asset's path `system_key` to decide. This implements the proposal in contract open question 3.
+- **Why:** the requirement, and Trilho's proposal. Marketing behaviour is unchanged and tested.
+- **Alternatives:** a per-path setting column (more than needed for one path).
+
+## D27. Audit actions for Trilho, with the system user as actor
+- **Date:** 2026-12-15
+- **Decision:** two new `audit_events.action` values (0009 widens the check constraint; no row is ever updated or deleted). `trilho_review_requested` is written by `create_trilho_review_request()` in the same transaction as the asset. `trilho_cancelled` is written by the cancel function. The actor is "Trilho integration (system)" (`99999999-…-0001`). The metadata holds only `client_system`, `review_request_id` and `document_type`, never job data, because every reviewer can read the audit trail. The labels live in `src/lib/audit/action-labels.ts`: "Review requested (Trilho)" and "Cancelled by Trilho".
+- **Why:** reviewers can see what came from Trilho, and the audit trail stays append-only.
+- **Alternatives:** reusing `archived` for cancel (hides who cancelled); inserting the audit row from TypeScript after the RPC (not atomic).
