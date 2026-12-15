@@ -109,6 +109,16 @@ export interface StepDecisionRecord {
   reviewer?: User;
 }
 
+// A step decision as shown on a Trilho asset: the step, never the person.
+export interface ReviewerFeedbackItem {
+  id: string;
+  stepName: string;
+  decision: StepDecision;
+  decisionLabel: string;
+  comment: string | null;
+  decidedAt: string;
+}
+
 export interface Comment {
   id: string;
   asset_version_id: string;

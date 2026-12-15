@@ -8,6 +8,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 export interface QueryCall {
   table: string;
   op: "select" | "insert" | "update" | "upsert" | "delete" | "rpc" | null;
+  columns: string | null;
   payload: unknown;
   filters: [string, unknown][];
   single: boolean;
@@ -23,6 +24,7 @@ export function createSupabaseMock(resolver: Resolver = () => ({ data: null, err
     const call: QueryCall = {
       table,
       op: null,
+      columns: null,
       payload: null,
       filters: [],
       single: false,
@@ -39,8 +41,9 @@ export function createSupabaseMock(resolver: Resolver = () => ({ data: null, err
     };
 
     const builder = {
-      select(_sel?: string) {
+      select(sel?: string) {
         call.op ??= "select";
+        call.columns ??= sel ?? null;
         return builder;
       },
       insert(payload: unknown) {

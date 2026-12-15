@@ -3,6 +3,8 @@ import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import StatusChip from "@/components/ui/status-chip";
 import AssetActions from "./asset-actions";
+import ReviewerFeedback from "./reviewer-feedback";
+import { loadReviewerFeedback } from "@/lib/integration/reviewer-feedback";
 import { isTrilhoStudent } from "@/lib/accounts/system-users";
 import { reviewerTypeLabel } from "@/lib/accounts/roles";
 import { studentUploadMode } from "@/lib/approval-engine";
@@ -38,7 +40,7 @@ export default async function AssetReviewPage({ params }: { params: Promise<{ id
 
   const { data: instance } = await supabase
     .from("approval_instances")
-    .select(`*, path:approval_paths(id, name, steps:approval_steps(*))`)
+    .select(`*, path:approval_paths(id, name, system_key, steps:approval_steps(*))`)
     .eq("asset_id", id)
     .order("started_at", { ascending: false })
     .limit(1)
@@ -59,6 +61,12 @@ export default async function AssetReviewPage({ params }: { params: Promise<{ id
   const steps = (instance?.path?.steps ?? []).sort(
     (a: { step_order: number }, b: { step_order: number }) => a.step_order - b.step_order
   );
+
+  const reviewerFeedback = await loadReviewerFeedback(supabase, {
+    instanceId: instance?.id ?? null,
+    pathSystemKey: instance?.path?.system_key,
+    steps,
+  });
 
   const currentStepType = steps.find(
     (s: { step_order: number; reviewer_type: string }) => s.step_order === instance?.current_step
@@ -130,6 +138,8 @@ export default async function AssetReviewPage({ params }: { params: Promise<{ id
             </div>
           </div>
         )}
+
+        <ReviewerFeedback items={reviewerFeedback} />
 
         {/* Comments */}
         <div>
