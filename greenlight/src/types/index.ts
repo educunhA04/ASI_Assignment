@@ -1,9 +1,19 @@
 export type UserRole = "marketing_lead" | "reviewer" | "creator";
-export type ReviewerType = "brand" | "legal" | "exec";
+export type UserSource = "trilho";
+export type ReviewerType = "brand" | "legal" | "exec" | "peer" | "career_service" | "mentor";
 export type AssetStatus = "draft" | "in_review" | "changes_requested" | "approved" | "archived";
 export type AssetChannel = "social" | "email" | "paid" | "web" | "in-store" | "other";
-export type AuditAction = "submitted" | "routed" | "approved_step" | "changes_requested" | "new_version" | "fully_approved" | "archived";
-export type ApprovalInstanceStatus = "in_progress" | "approved" | "changes_requested";
+export type AuditAction =
+  | "submitted"
+  | "routed"
+  | "approved_step"
+  | "changes_requested"
+  | "new_version"
+  | "fully_approved"
+  | "archived"
+  | "trilho_review_requested"
+  | "trilho_cancelled";
+export type ApprovalInstanceStatus = "in_progress" | "approved" | "changes_requested" | "cancelled";
 export type StepDecision = "approved" | "changes_requested";
 
 export interface User {
@@ -12,6 +22,9 @@ export interface User {
   email: string;
   role: UserRole;
   reviewer_type: ReviewerType | null;
+  // Set only on accounts the Trilho integration created for a student.
+  source?: UserSource | null;
+  external_user_id?: string | null;
   created_at: string;
 }
 
@@ -94,6 +107,16 @@ export interface StepDecisionRecord {
   comment: string | null;
   decided_at: string;
   reviewer?: User;
+}
+
+// A step decision as shown on a Trilho asset: the step, never the person.
+export interface ReviewerFeedbackItem {
+  id: string;
+  stepName: string;
+  decision: StepDecision;
+  decisionLabel: string;
+  comment: string | null;
+  decidedAt: string;
 }
 
 export interface Comment {

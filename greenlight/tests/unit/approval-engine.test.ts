@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { detectPriceClaim, routeAsset, advanceApproval } from "@/lib/approval-engine";
+import { detectPriceClaim, routeAsset, advanceApproval, newVersionInstanceUpdate } from "@/lib/approval-engine";
 import { createSupabaseMock, findCall, type QueryCall } from "./supabase-mock";
 
 describe("detectPriceClaim", () => {
@@ -82,6 +82,29 @@ describe("routeAsset", () => {
     const update = findCall(calls, "assets", "update");
     expect(update?.payload).toMatchObject({ approval_path_id: "path-standard" });
   });
+
+  it("ignores integration-owned paths (system_key) when routing marketing assets", async () => {
+    const trilhoPath = {
+      id: "path-trilho",
+      name: "Trilho — document review",
+      applies_when: "price off",
+      system_key: "trilho_document_review",
+      steps: [{ id: "s9", step_order: 1, reviewer_type: "peer" }],
+    };
+    const { client, calls } = mockWithPaths([trilhoPath, standardPath, pricePath]);
+    await routeAsset(client, "asset-1", "Lookbook", "web", false, "user-1");
+    expect(findCall(calls, "assets", "update")?.payload).toMatchObject({ approval_path_id: "path-standard" });
+
+    const priced = mockWithPaths([trilhoPath, standardPath, pricePath]);
+    await routeAsset(priced.client, "asset-2", "20% off", "email", true, "user-1");
+    expect(findCall(priced.calls, "assets", "update")?.payload).toMatchObject({ approval_path_id: "path-price" });
+  });
+
+  it("errors when only integration-owned paths exist", async () => {
+    const { client } = mockWithPaths([{ id: "p", name: "T", applies_when: null, system_key: "x", steps: [] }]);
+    const res = await routeAsset(client, "asset-1", "Promo", "social", false, "user-1");
+    expect(res).toEqual({ error: "No approval paths configured" });
+  });
 });
 
 describe("advanceApproval", () => {
@@ -134,5 +157,17 @@ describe("advanceApproval", () => {
 
     const audit = calls.filter((c) => c.table === "audit_events" && c.op === "insert");
     expect(audit.some((c) => (c.payload as { action: string }).action === "fully_approved")).toBe(true);
+  });
+});
+
+describe("newVersionInstanceUpdate", () => {
+  it("Trilho reviews resume at the step that requested changes (current_step untouched)", () => {
+    expect(newVersionInstanceUpdate("trilho_document_review")).toEqual({ status: "in_progress" });
+  });
+
+  it("marketing paths keep restarting at step 1", () => {
+    expect(newVersionInstanceUpdate(null)).toEqual({ status: "in_progress", current_step: 1 });
+    expect(newVersionInstanceUpdate(undefined)).toEqual({ status: "in_progress", current_step: 1 });
+    expect(newVersionInstanceUpdate("some_other_system_path")).toEqual({ status: "in_progress", current_step: 1 });
   });
 });

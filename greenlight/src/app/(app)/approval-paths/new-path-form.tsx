@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { REVIEWER_TYPES, REVIEWER_TYPE_LABELS } from "@/lib/accounts/roles";
 import { createApprovalPathAction } from "./actions";
-
-const REVIEWER_TYPES = ["brand", "legal", "exec"];
 
 interface Step { reviewer_type: string; sla_hours: number }
 
@@ -68,7 +67,7 @@ export default function NewPathForm() {
                         onChange={(e) => updateStep(i, "reviewer_type", e.target.value)}
                         className="flex-1 px-3 py-2 text-sm border border-app rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent)] bg-surface"
                       >
-                        {REVIEWER_TYPES.map((t) => <option key={t} value={t} className="capitalize">{t}</option>)}
+                        {REVIEWER_TYPES.map((t) => <option key={t} value={t}>{REVIEWER_TYPE_LABELS[t]}</option>)}
                       </select>
                       <div className="flex items-center gap-1">
                         <input

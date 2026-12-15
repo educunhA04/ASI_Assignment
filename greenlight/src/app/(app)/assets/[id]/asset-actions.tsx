@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { approveStepAction, requestChangesAction, addCommentAction, uploadNewVersionAction } from "./actions";
 import type { AssetStatus } from "@/types";
+import type { StudentUploadMode } from "@/lib/approval-engine";
 
 interface Props {
   assetId: string;
@@ -13,11 +14,18 @@ interface Props {
   assetStatus: AssetStatus;
   submittedBy: string;
   userId: string;
+  // Set only for Trilho students.
+  studentMode?: StudentUploadMode | null;
 }
+
+const STUDENT_NOTICES: Partial<Record<AssetStatus, string>> = {
+  in_review: "Your document is being reviewed. You can read the comments here.",
+  approved: "This review is approved. The document is read-only.",
+};
 
 export default function AssetActions({
   assetId, instanceId, currentStep, currentVersionId,
-  isCurrentReviewer, assetStatus, submittedBy, userId,
+  isCurrentReviewer, assetStatus, submittedBy, userId, studentMode = null,
 }: Props) {
   const [comment, setComment] = useState("");
   const [loading, setLoading] = useState<string | null>(null);
@@ -67,6 +75,28 @@ export default function AssetActions({
     const result = await uploadNewVersionAction(fd);
     if (result?.error) setError(result.error);
     setLoading(null);
+  }
+
+  if (studentMode) {
+    const notice = STUDENT_NOTICES[assetStatus];
+    return (
+      <div className="space-y-3">
+        {error && <p className="text-sm text-[var(--accent)] bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
+        {studentMode === "read_only" && notice && (
+          <p className="text-sm text-muted-c bg-surface-2 px-3 py-2.5 rounded-lg">{notice}</p>
+        )}
+        {studentMode !== "read_only" && (
+          <label className="flex items-center justify-center w-full border-2 border-dashed border-app rounded-lg p-6 cursor-pointer hover:border-[var(--border-strong)] transition-colors">
+            <input type="file" className="sr-only" onChange={handleNewVersion} disabled={loading !== null} />
+            <span className="text-sm text-muted-c">
+              {loading === "version"
+                ? "Uploading…"
+                : fileName ?? (studentMode === "first" ? "Upload your document" : "Upload a new version")}
+            </span>
+          </label>
+        )}
+      </div>
+    );
   }
 
   const isCreator = userId === submittedBy;

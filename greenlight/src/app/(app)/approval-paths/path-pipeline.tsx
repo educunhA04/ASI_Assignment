@@ -1,9 +1,11 @@
 "use client";
 
+import type { ReviewerType } from "@/types";
+
 interface Step {
   id: string;
   step_order: number;
-  reviewer_type: "brand" | "legal" | "exec";
+  reviewer_type: ReviewerType;
   sla_hours: number;
 }
 
@@ -37,6 +39,30 @@ const STEP_CONFIG = {
     ring: "ring-violet-200",
     text: "text-violet-700",
     lightBg: "bg-violet-50",
+    icon: ExecIcon,
+  },
+  peer: {
+    label: "Peer",
+    bg: "bg-emerald-500",
+    ring: "ring-emerald-200",
+    text: "text-emerald-700",
+    lightBg: "bg-emerald-50",
+    icon: BrandIcon,
+  },
+  career_service: {
+    label: "Career Service",
+    bg: "bg-sky-500",
+    ring: "ring-sky-200",
+    text: "text-sky-700",
+    lightBg: "bg-sky-50",
+    icon: LegalIcon,
+  },
+  mentor: {
+    label: "Mentor",
+    bg: "bg-rose-500",
+    ring: "ring-rose-200",
+    text: "text-rose-700",
+    lightBg: "bg-rose-50",
     icon: ExecIcon,
   },
 };

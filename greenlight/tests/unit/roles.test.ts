@@ -1,5 +1,26 @@
 import { describe, it, expect } from "vitest";
-import { isAdmin, needsReviewerType, describeInvite, buildInviteUrl, ASSIGNABLE_ROLES } from "@/lib/accounts/roles";
+import {
+  isAdmin,
+  needsReviewerType,
+  describeInvite,
+  buildInviteUrl,
+  reviewerTypeLabel,
+  ASSIGNABLE_ROLES,
+} from "@/lib/accounts/roles";
+
+describe("reviewerTypeLabel (asset page step names)", () => {
+  it("shows the Trilho steps as Peer, Career Service and Mentor", () => {
+    expect(reviewerTypeLabel("peer")).toBe("Peer");
+    expect(reviewerTypeLabel("career_service")).toBe("Career Service");
+    expect(reviewerTypeLabel("mentor")).toBe("Mentor");
+  });
+
+  it("keeps the marketing steps and title-cases unknown types", () => {
+    expect(reviewerTypeLabel("brand")).toBe("Brand");
+    expect(reviewerTypeLabel("legal")).toBe("Legal");
+    expect(reviewerTypeLabel("some_new_type")).toBe("Some New Type");
+  });
+});
 
 describe("isAdmin", () => {
   it("only for marketing_lead", () => {

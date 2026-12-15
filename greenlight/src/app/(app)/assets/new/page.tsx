@@ -8,16 +8,26 @@ export default async function NewAssetPage({ searchParams }: { searchParams: Pro
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: campaigns } = await supabase
+  const { data: campaignRows } = await supabase
     .from("campaigns")
-    .select("id, name")
+    .select("*")
     .eq("status", "active")
     .order("name");
 
-  const { data: paths } = await supabase
+  const { data: pathRows } = await supabase
     .from("approval_paths")
-    .select("id, name, applies_when")
+    .select("*")
     .order("name");
+
+  // Integration-owned campaigns / paths (system_key set) are not for marketing submissions.
+  // select("*") keeps this page working before migration 0007 adds the column.
+  type Row = { id: string; name: string; applies_when?: string | null; system_key?: string | null };
+  const campaigns = ((campaignRows ?? []) as Row[])
+    .filter((c) => !c.system_key)
+    .map(({ id, name }) => ({ id, name }));
+  const paths = ((pathRows ?? []) as Row[])
+    .filter((p) => !p.system_key)
+    .map(({ id, name, applies_when }) => ({ id, name, applies_when: applies_when ?? null }));
 
   return (
     <div className="px-8 py-8 max-w-2xl mx-auto">
@@ -26,8 +36,8 @@ export default async function NewAssetPage({ searchParams }: { searchParams: Pro
         <p className="text-sm text-muted-c mt-1">Submit a new asset for review and approval.</p>
       </div>
       <NewAssetForm
-        campaigns={campaigns ?? []}
-        approvalPaths={paths ?? []}
+        campaigns={campaigns}
+        approvalPaths={paths}
         defaultCampaignId={campaignId}
         userId={user.id}
       />

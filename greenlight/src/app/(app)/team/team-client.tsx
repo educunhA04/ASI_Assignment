@@ -7,16 +7,11 @@ import {
   needsReviewerType,
   describeInvite,
   buildInviteUrl,
+  REVIEWER_TYPES,
+  REVIEWER_TYPE_LABELS,
 } from "@/lib/accounts/roles";
 import type { AppRole, ReviewerType } from "@/lib/accounts/roles";
 import { assignRoleAction, createInviteAction, revokeInviteAction } from "./actions";
-
-const REVIEWER_TYPES: ReviewerType[] = ["brand", "legal", "exec"];
-const REVIEWER_TYPE_LABELS: Record<ReviewerType, string> = {
-  brand: "Brand",
-  legal: "Legal",
-  exec: "Exec",
-};
 
 interface Member {
   id: string;
