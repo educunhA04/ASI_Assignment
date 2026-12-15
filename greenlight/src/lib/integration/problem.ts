@@ -38,6 +38,7 @@ export const DETAILS = {
   unauthorized: "Missing or invalid API key.",
   notFound: "Review request not found.",
   invalidJson: "The request body is not valid JSON.",
+  cancelled: "This review request is cancelled.",
   activeExists: "An active review already exists for this application and document type.",
   keyReused: "This Idempotency-Key was used with a different request body.",
   keyInProgress: "A request with this Idempotency-Key is still in progress. Retry later.",

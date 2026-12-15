@@ -12,6 +12,8 @@ interface SidebarProps {
   user: User | null;
   campaigns: Pick<Campaign, "id" | "name" | "status">[];
   pendingCount?: number;
+  // Set only for Trilho students: their own documents are the whole navigation.
+  studentAssets?: { id: string; name: string }[];
 }
 
 const NAV: { href: string; label: string; icon: React.FC<{ className?: string }>; roles: UserRole[] }[] = [
@@ -24,7 +26,7 @@ const NAV: { href: string; label: string; icon: React.FC<{ className?: string }>
   { href: "/settings",       label: "Settings",       icon: SettingsIcon,  roles: ["marketing_lead", "reviewer", "creator"] },
 ];
 
-export default function Sidebar({ user, campaigns, pendingCount = 0 }: SidebarProps) {
+export default function Sidebar({ user, campaigns, pendingCount = 0, studentAssets }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const supabase = createClient();
@@ -34,7 +36,10 @@ export default function Sidebar({ user, campaigns, pendingCount = 0 }: SidebarPr
     router.push("/login");
   }
 
-  const visibleNav = NAV.filter(({ roles }) => user?.role ? roles.includes(user.role as UserRole) : false);
+  const isStudent = studentAssets !== undefined;
+  const visibleNav = isStudent
+    ? []
+    : NAV.filter(({ roles }) => user?.role ? roles.includes(user.role as UserRole) : false);
 
   return (
     <aside className="w-56 shrink-0 flex flex-col h-full" style={{ background: "var(--sidebar-bg)" }}>
@@ -71,6 +76,31 @@ export default function Sidebar({ user, campaigns, pendingCount = 0 }: SidebarPr
           );
         })}
 
+        {isStudent && (
+          <div>
+            <p className="px-3 pb-2 text-[10px] font-semibold text-zinc-600 uppercase tracking-widest">
+              My documents
+            </p>
+            {studentAssets.map((a) => {
+              const active = pathname === `/assets/${a.id}`;
+              return (
+                <Link
+                  key={a.id}
+                  href={`/assets/${a.id}`}
+                  className={`sidebar-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm ${
+                    active
+                      ? "bg-white/10 text-white font-medium"
+                      : "text-zinc-400 hover:bg-white/5 hover:text-zinc-200"
+                  }`}
+                >
+                  <AssetIcon className={`w-4 h-4 shrink-0 ${active ? "text-white" : "text-zinc-500"}`} />
+                  <span className="flex-1 truncate">{a.name}</span>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+
         {/* Active campaigns */}
         {campaigns.length > 0 && (
           <div className="pt-5">
@@ -102,7 +132,7 @@ export default function Sidebar({ user, campaigns, pendingCount = 0 }: SidebarPr
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs font-medium text-zinc-300 truncate">{user.full_name}</p>
-              <p className="text-[10px] text-zinc-600 truncate capitalize">{user.role.replace("_", " ")}</p>
+              <p className="text-[10px] text-zinc-600 truncate capitalize">{isStudent ? "Student" : user.role.replace("_", " ")}</p>
             </div>
             <ThemeToggle className="w-7 h-7 text-zinc-500 hover:text-zinc-200 hover:bg-white/5" />
             <button onClick={handleSignOut} className="w-7 h-7 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-200 hover:bg-white/5 transition-colors" title="Sign out">

@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import Sidebar from "@/components/layout/sidebar";
+import { isTrilhoStudent } from "@/lib/accounts/system-users";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -14,6 +15,23 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     .single();
 
   if (!profile || profile.role === "unassigned") redirect("/pending");
+
+  if (isTrilhoStudent(profile)) {
+    // RLS returns only the student's own Trilho assets.
+    const { data: studentAssets } = await supabase
+      .from("assets")
+      .select("id, name")
+      .order("created_at", { ascending: false });
+
+    return (
+      <div className="flex h-full bg-app">
+        <Sidebar user={profile} campaigns={[]} studentAssets={studentAssets ?? []} />
+        <main className="flex-1 overflow-auto bg-app min-h-full">
+          {children}
+        </main>
+      </div>
+    );
+  }
 
   const { data: campaigns } = await supabase
     .from("campaigns")

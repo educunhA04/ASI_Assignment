@@ -73,3 +73,57 @@ Greenlight-side decisions for the Trilho integration. The contract itself is `gr
 - **Decision:** both values are hashed with SHA-256, then compared with `crypto.timingSafeEqual`. There is one environment variable per calling system (`TRILHO_API_KEY`). If it is not set, every request gets 401 (fail closed).
 - **Why:** constant time, and no length leak.
 - **Alternatives:** a plain `===`; keys stored in the database.
+
+## D13. Access links: hashed, 15 minutes, reusable until they expire
+- **Date:** 2026-12-14
+- **Decision:** `POST /review-requests/{id}/access-links` creates a 32-byte random token (base64url), stores only its SHA-256 in `trilho_access_links` with `expires_at = now + 15 min`, and returns `${APP_BASE_URL}/trilho/open?token=…`. Opening does not consume the row. An `approved` review gets a link (the portal is read-only); a `cancelled` (archived) one gets `409`. Unknown or another system's id → `404`. Answers contract open question 4 with Trilho's proposal.
+- **Why:** a leaked database row cannot be turned into a working link; students who reload or open the link twice are not locked out.
+- **Alternatives:** single-use links (a reload or a link preview would burn them); signed JWT links (cannot be revoked by deleting a row).
+
+## D14. Idempotent replay of an access link mints a fresh token
+- **Date:** 2026-12-14
+- **Decision:** for a `201` the idempotency store keeps only `{ expiresAt }`. A replay with the same key creates a new token row with the **original** `expiresAt` (never extended) and returns `{ url, expiresAt }`. The request hash is computed from the target review request, so the same key on another id → `409`.
+- **Why:** "raw token never stored" outranks a byte-identical replay. The replay has the same meaning: a link to the same document that stops working at the same moment.
+- **Alternatives:** storing the URL for 24 h (a raw token at rest); refusing replays.
+
+## D15. One deterministic student account per external user
+- **Date:** 2026-12-14
+- **Decision:** the account is created on the first open, not on review-request creation. Email `trilho-student-<first 32 hex of sha256("trilho:<externalUserId>")>@example.com`, no password, confirmed, role `creator`, `users.source = 'trilho'`, `users.external_user_id`, and `app_metadata.source = 'trilho'`. A partial unique index on `(source, external_user_id)` and the deterministic email make a second account impossible, even under concurrent first opens. Answers contract open question 2.
+- **Why:** `externalUserId` may contain characters an email cannot, and must not be exposed; `app_metadata` is writable only by the service role, so the middleware can trust it without a query.
+- **Alternatives:** a random email stored on the link row (needs a lookup and can race); a new role `student` (touches every role check and the `users_role_check` constraint).
+
+## D16. Session started on the server with generateLink + verifyOtp
+- **Date:** 2026-12-14
+- **Decision:** `/trilho/open` calls `auth.admin.generateLink({ type: "magiclink" })` (no email is sent) and immediately `auth.verifyOtp({ type: "magiclink", token_hash })` on the cookie-bound server client, then redirects `303` to `/assets/<id>` with `Cache-Control: no-store` and `Referrer-Policy: no-referrer`. Every failure (bad/expired token, cancelled review, auth error) shows `/trilho/expired` with no details.
+- **Why:** a real Supabase session means every later request goes through RLS as the student; no custom JWT signing.
+- **Alternatives:** minting our own JWT with the project secret; a long-lived portal cookie checked by our own code (a second auth system).
+
+## D17. Student RLS as restrictive policies
+- **Date:** 2026-12-14
+- **Decision:** migration 0008 adds `AS RESTRICTIVE` policies of the form `not is_trilho_student() or <own rows>`, with SECURITY DEFINER helpers (`is_trilho_student`, `trilho_student_owns_asset/_version/_instance`). Existing permissive policies are untouched. Storage writes in the `assets` bucket are limited to the first folder `= auth.uid()`, which is the path the existing upload code already uses (`<user.id>/<assetId>/<ts>.<ext>` and `<user.id>/<ts>.<ext>`).
+- **Why:** restrictive policies are ANDed with the permissive ones, so for every non-student they are `true`: existing roles keep exactly their access, provably, without rewriting policies.
+- **Alternatives:** rewriting every permissive policy with role checks (large diff, easy to change existing access by mistake).
+
+## D18. The first upload routes through the asset's own path
+- **Date:** 2026-12-14
+- **Decision:** `routeAssetOnOwnPath()` reads `assets.approval_path_id` (set by `create_trilho_review_request`) and starts the approval there. `routeAsset()` (automatic selection, ignores system paths, D3) is never used for Trilho assets. `studentUploadMode()` decides: `draft` + no version → version 1; `changes_requested` → new version; anything else read-only.
+- **Why:** the Trilho path is a system path and is invisible to automatic selection by design.
+- **Alternatives:** letting `routeAsset` accept system paths (re-opens the D3 problem).
+
+## D19. Students read comments but do not write them
+- **Date:** 2026-12-14
+- **Decision:** RLS blocks comment and step-decision inserts for students; the UI hides the comment box and `addCommentAction` refuses them.
+- **Why:** the requirement is "upload versions and read comments"; conversation happens through new versions.
+- **Alternatives:** allowing replies on their own versions.
+
+## D20. Students only see their own document pages
+- **Date:** 2026-12-14
+- **Decision:** the sidebar shows only "My documents". The middleware sends a student (recognised by `app_metadata.source`) on any path other than `/assets/<uuid>` to their most recent asset, or to `/trilho/expired` if they have none. Other users get no extra query.
+- **Why:** empty dashboards are confusing. RLS remains the security boundary; this is UX.
+- **Alternatives:** per-page checks (easy to forget on a new page).
+
+## D21. The system user is hidden from the team list by id
+- **Date:** 2026-12-14
+- **Decision:** `visibleMembers()` drops `TRILHO_SYSTEM_USER_ID` (`99999999-…-0001`). Students stay listed.
+- **Why:** it cannot log in and must never get a role assigned by mistake.
+- **Alternatives:** filtering in `list_members()` (a SQL change for a display rule).

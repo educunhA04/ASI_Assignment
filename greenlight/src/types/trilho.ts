@@ -52,3 +52,18 @@ export interface ReviewStateInput {
   instance: { current_step: number; status: ApprovalInstanceStatus } | null;
   versions: { version_num: number; is_current: boolean }[];
 }
+
+// Contract: AccessLink (POST /review-requests/{id}/access-links).
+export interface AccessLink {
+  url: string;
+  expiresAt: string;
+}
+
+// What a valid access link resolves to: enough to sign the student in and open the asset.
+export interface ResolvedAccessLink {
+  reviewRequestId: string;
+  assetId: string;
+  clientSystem: ClientSystem;
+  externalUserId: string;
+  displayName: string;
+}

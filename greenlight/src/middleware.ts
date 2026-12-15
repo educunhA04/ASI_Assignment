@@ -7,8 +7,23 @@ export function isPublicApiPath(pathname: string): boolean {
   return pathname === "/api/v1" || pathname.startsWith("/api/v1/");
 }
 
+// The Trilho access-link landing authenticates with its token, and the expired
+// page must render without a session. Only these two exact paths.
+export function isPublicTrilhoPath(pathname: string): boolean {
+  return pathname === "/trilho/open" || pathname === "/trilho/expired";
+}
+
+const STUDENT_ASSET_PATH = /^\/assets\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// A Trilho student only has their own document page; everything else
+// (dashboard, campaigns, audit trail, team, …) sends them back to it.
+// UX only: RLS is what keeps other data out of reach.
+export function studentRedirectPath(pathname: string): "allow" | "redirect" {
+  return STUDENT_ASSET_PATH.test(pathname) ? "allow" : "redirect";
+}
+
 export async function middleware(request: NextRequest) {
-  if (isPublicApiPath(request.nextUrl.pathname)) {
+  if (isPublicApiPath(request.nextUrl.pathname) || isPublicTrilhoPath(request.nextUrl.pathname)) {
     return NextResponse.next();
   }
 
@@ -37,6 +52,18 @@ export async function middleware(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser();
   const { pathname } = request.nextUrl;
+
+  // app_metadata is set only by the service role when the integration creates the account.
+  if (user?.app_metadata?.source === "trilho" && studentRedirectPath(pathname) === "redirect") {
+    const { data: latest } = await supabase
+      .from("assets")
+      .select("id")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const target = latest?.id ? `/assets/${latest.id}` : "/trilho/expired";
+    return NextResponse.redirect(new URL(target, request.url));
+  }
 
   // The public marketing landing lives in /public/landing and is reachable to everyone.
   const isLanding = pathname === "/" || pathname.startsWith("/landing");

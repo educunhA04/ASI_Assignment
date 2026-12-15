@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { isAdmin } from "@/lib/accounts/roles";
+import { visibleMembers } from "@/lib/accounts/system-users";
 import type { AppRole, ReviewerType } from "@/lib/accounts/roles";
 import TeamClient from "./team-client";
 
@@ -50,7 +51,7 @@ export default async function TeamPage() {
         <p className="text-sm text-muted-c mt-1">Manage member roles and invite new people.</p>
       </div>
       <TeamClient
-        members={(members ?? []) as Member[]}
+        members={visibleMembers((members ?? []) as Member[])}
         invites={(invites ?? []) as Invite[]}
       />
     </div>

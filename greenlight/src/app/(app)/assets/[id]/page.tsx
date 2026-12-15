@@ -3,6 +3,8 @@ import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import StatusChip from "@/components/ui/status-chip";
 import AssetActions from "./asset-actions";
+import { isTrilhoStudent } from "@/lib/accounts/system-users";
+import { studentUploadMode } from "@/lib/approval-engine";
 import type { AssetStatus } from "@/types";
 
 export default async function AssetReviewPage({ params }: { params: Promise<{ id: string }> }) {
@@ -61,6 +63,9 @@ export default async function AssetReviewPage({ params }: { params: Promise<{ id
     (s: { step_order: number; reviewer_type: string }) => s.step_order === instance?.current_step
   )?.reviewer_type;
 
+  const isStudent = isTrilhoStudent(profile);
+  const studentMode = isStudent ? studentUploadMode(asset.status as AssetStatus, (versions ?? []).length) : null;
+
   const isCurrentReviewer =
     profile?.role === "reviewer" &&
     instance?.status === "in_progress" &&
@@ -72,26 +77,32 @@ export default async function AssetReviewPage({ params }: { params: Promise<{ id
       {/* Main content */}
       <div className="flex-1 overflow-auto px-8 py-8">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-sm text-muted-c mb-6">
-          <Link href="/campaigns" className="hover:text-ink">Campaigns</Link>
-          <span>/</span>
-          <Link href={`/campaigns/${asset.campaign?.id}`} className="hover:text-ink">{asset.campaign?.name}</Link>
-          <span>/</span>
-          <span className="text-ink">{asset.name}</span>
-        </div>
+        {!isStudent && (
+          <div className="flex items-center gap-2 text-sm text-muted-c mb-6">
+            <Link href="/campaigns" className="hover:text-ink">Campaigns</Link>
+            <span>/</span>
+            <Link href={`/campaigns/${asset.campaign?.id}`} className="hover:text-ink">{asset.campaign?.name}</Link>
+            <span>/</span>
+            <span className="text-ink">{asset.name}</span>
+          </div>
+        )}
 
         {/* Asset header */}
         <div className="flex items-start gap-3 mb-6">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-xs bg-surface-2 text-muted-c px-2 py-0.5 rounded">{asset.campaign?.name}</span>
-              <span className="text-xs bg-surface-2 text-muted-c px-2 py-0.5 rounded capitalize">{asset.channel}</span>
+              {!isStudent && (
+                <>
+                  <span className="text-xs bg-surface-2 text-muted-c px-2 py-0.5 rounded">{asset.campaign?.name}</span>
+                  <span className="text-xs bg-surface-2 text-muted-c px-2 py-0.5 rounded capitalize">{asset.channel}</span>
+                </>
+              )}
               <StatusChip status={asset.status as AssetStatus} />
             </div>
             <h1 className="text-xl font-bold text-ink">{asset.name}</h1>
             {asset.launch_date && (
               <p className="text-xs text-muted-c mt-1">
-                Launch: {new Date(asset.launch_date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+                {isStudent ? "Deadline" : "Launch"}: {new Date(asset.launch_date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
               </p>
             )}
           </div>
@@ -121,9 +132,11 @@ export default async function AssetReviewPage({ params }: { params: Promise<{ id
 
         {/* Comments */}
         <div>
-          <h3 className="text-sm font-semibold text-ink mb-3">
-            Comments on v{currentVersion?.version_num} ({(comments ?? []).length})
-          </h3>
+          {currentVersion && (
+            <h3 className="text-sm font-semibold text-ink mb-3">
+              Comments on v{currentVersion.version_num} ({(comments ?? []).length})
+            </h3>
+          )}
           <div className="space-y-3 mb-4">
             {(comments ?? []).length === 0 && (
               <p className="text-xs text-muted-c">No comments yet.</p>
@@ -150,6 +163,7 @@ export default async function AssetReviewPage({ params }: { params: Promise<{ id
             assetStatus={asset.status as AssetStatus}
             submittedBy={asset.submitted_by}
             userId={user.id}
+            studentMode={studentMode}
           />
         </div>
       </div>
@@ -219,10 +233,11 @@ export default async function AssetReviewPage({ params }: { params: Promise<{ id
           </div>
         )}
 
-        {/* Link to audit trail */}
-        <Link href={`/audit-trail?asset=${id}`} className="text-xs text-[var(--accent)] hover:underline">
-          View audit trail →
-        </Link>
+        {!isStudent && (
+          <Link href={`/audit-trail?asset=${id}`} className="text-xs text-[var(--accent)] hover:underline">
+            View audit trail →
+          </Link>
+        )}
       </div>
     </div>
   );

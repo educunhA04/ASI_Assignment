@@ -1,4 +1,5 @@
 export type UserRole = "marketing_lead" | "reviewer" | "creator";
+export type UserSource = "trilho";
 export type ReviewerType = "brand" | "legal" | "exec" | "peer" | "career_service" | "mentor";
 export type AssetStatus = "draft" | "in_review" | "changes_requested" | "approved" | "archived";
 export type AssetChannel = "social" | "email" | "paid" | "web" | "in-store" | "other";
@@ -12,6 +13,9 @@ export interface User {
   email: string;
   role: UserRole;
   reviewer_type: ReviewerType | null;
+  // Set only on accounts the Trilho integration created for a student.
+  source?: UserSource | null;
+  external_user_id?: string | null;
   created_at: string;
 }
 

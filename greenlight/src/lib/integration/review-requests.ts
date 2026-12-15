@@ -36,11 +36,11 @@ export async function createReviewRequest(
 }
 
 // Returns null for unknown ids and for ids owned by another calling system.
-export async function getReviewRequest(
+export async function findReviewRequestRow(
   client: SupabaseClient,
   system: ClientSystem,
   id: string
-): Promise<ReviewRequest | null> {
+): Promise<TrilhoReviewRequestRow | null> {
   if (!UUID_PATTERN.test(id)) return null;
 
   const { data, error } = await client
@@ -50,9 +50,23 @@ export async function getReviewRequest(
     .eq("client_system", system)
     .maybeSingle();
   if (error) throw toIntegrationError(error, "read review request");
-  if (!data) return null;
+  return (data as TrilhoReviewRequestRow | null) ?? null;
+}
 
-  return loadReviewRequest(client, data as TrilhoReviewRequestRow);
+export async function getReviewRequest(
+  client: SupabaseClient,
+  system: ClientSystem,
+  id: string
+): Promise<ReviewRequest | null> {
+  const row = await findReviewRequestRow(client, system, id);
+  return row ? loadReviewRequest(client, row) : null;
+}
+
+export async function readAssetStatus(client: SupabaseClient, assetId: string): Promise<AssetStatus> {
+  const { data, error } = await client.from("assets").select("status").eq("id", assetId).single();
+  if (error) throw toIntegrationError(error, "read asset status");
+  if (!data) throw new IntegrationError("internal", "read asset status: missing");
+  return (data as { status: AssetStatus }).status;
 }
 
 async function loadReviewRequest(client: SupabaseClient, link: TrilhoReviewRequestRow): Promise<ReviewRequest> {

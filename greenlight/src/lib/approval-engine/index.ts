@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { AssetStatus } from "@/types";
 
 const PRICE_CLAIM_KEYWORDS = ["%", "$", "off", "save", "discount", "free", "deal", "sale", "price"];
 
@@ -35,35 +36,72 @@ export async function routeAsset(
     if (pricePath) selectedPath = pricePath;
   }
 
-  const steps = (selectedPath.steps ?? []).sort(
-    (a: { step_order: number }, b: { step_order: number }) => a.step_order - b.step_order
-  );
+  return startApproval(supabase, assetId, selectedPath, actorId);
+}
+
+interface PathWithSteps {
+  id: string;
+  name: string;
+  steps?: { step_order: number }[] | null;
+}
+
+async function startApproval(supabase: SupabaseClient, assetId: string, path: PathWithSteps, actorId: string) {
+  const steps = [...(path.steps ?? [])].sort((a, b) => a.step_order - b.step_order);
   if (steps.length === 0) return { error: "Selected approval path has no steps" };
 
-  // Update asset
   await supabase
     .from("assets")
-    .update({ approval_path_id: selectedPath.id, status: "in_review" })
+    .update({ approval_path_id: path.id, status: "in_review" })
     .eq("id", assetId);
 
-  // Create approval instance
   const { data: instance, error: instanceError } = await supabase
     .from("approval_instances")
-    .insert({ asset_id: assetId, approval_path_id: selectedPath.id, current_step: 1, status: "in_progress" })
+    .insert({ asset_id: assetId, approval_path_id: path.id, current_step: 1, status: "in_progress" })
     .select()
     .single();
 
   if (instanceError) return { error: instanceError.message };
 
-  // Write audit event
   await supabase.from("audit_events").insert({
     asset_id: assetId,
     actor_id: actorId,
     action: "routed",
-    metadata: { path_name: selectedPath.name, step_count: steps.length },
+    metadata: { path_name: path.name, step_count: steps.length },
   });
 
   return { success: true, instance };
+}
+
+// For assets whose path was fixed when they were created (Trilho reviews):
+// start on the asset's own path. Never falls back to automatic selection,
+// which ignores system paths (D3).
+export async function routeAssetOnOwnPath(supabase: SupabaseClient, assetId: string, actorId: string) {
+  const { data: asset } = await supabase
+    .from("assets")
+    .select("approval_path_id")
+    .eq("id", assetId)
+    .single();
+  const pathId = (asset as { approval_path_id: string | null } | null)?.approval_path_id;
+  if (!pathId) return { error: "This asset has no approval path" };
+
+  const { data: path } = await supabase
+    .from("approval_paths")
+    .select("id, name, steps:approval_steps(step_order)")
+    .eq("id", pathId)
+    .single();
+  if (!path) return { error: "Approval path not found" };
+
+  return startApproval(supabase, assetId, path as PathWithSteps, actorId);
+}
+
+export type StudentUploadMode = "first" | "next" | "read_only";
+
+// What a Trilho student may upload: version 1 while the review waits for its
+// document, a new version after changes were requested, nothing otherwise.
+export function studentUploadMode(status: AssetStatus, versionCount: number): StudentUploadMode {
+  if (status === "draft" && versionCount === 0) return "first";
+  if (status === "changes_requested" && versionCount > 0) return "next";
+  return "read_only";
 }
 
 export async function advanceApproval(
